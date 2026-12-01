@@ -14,8 +14,10 @@ function App() {
   const [bubbleName, setBubbleName] = useState("");
   const [selectedColor, setSelectedColor] = useState(bubbleColors[0]);
   const [createdBubble, setCreatedBubble] = useState("");
+  const [bubbleDetails, setBubbleDetails] = useState("");
+  const [isPrivate, setIsPrivate] = useState(false);
 
-  function handleCreateBubble(event: React.FormEvent<HTMLFormElement>) {
+  function handleCreateBubble(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const trimmedName = bubbleName.trim();
@@ -25,6 +27,8 @@ function App() {
     // Temporary: this will connect to the backend later.
     setCreatedBubble(trimmedName);
     setBubbleName("");
+    setBubbleDetails("");
+    setIsPrivate(false);
   }
 
   return (
@@ -63,6 +67,18 @@ function App() {
                 required
               />
 
+              <div className="form-field">
+                <label htmlFor="bubble-details">Bubble Details</label>
+                <textarea
+                  id="bubble-details"
+                  value={bubbleDetails}
+                  onChange={(event) => setBubbleDetails(event.target.value)}
+                  placeholder="Tell users a little about this Bubble..."
+                  rows={3}
+                />
+                <span className="field-hint">Optional</span>
+              </div>
+
               <label id="bubble-color-label">Bubble color</label>
               <div
                 className="color-picker"
@@ -82,6 +98,23 @@ function App() {
                     aria-pressed={selectedColor === color}
                   />
                 ))}
+              </div>
+
+              <div className="privacy-setting">
+                <div className="privacy-description">
+                  <label htmlFor="bubble-private">Private Bubble</label>
+                  <p>Only invited members can join this Bubble.</p>
+                </div>
+
+                <label className="toggle">
+                  <input
+                    id="bubble-private"
+                    type="checkbox"
+                    checked={isPrivate}
+                    onChange={(event) => setIsPrivate(event.target.checked)}
+                  />
+                  <span className="toggle-slider"></span>
+                </label>
               </div>
 
               <button className="create-button" type="submit">
