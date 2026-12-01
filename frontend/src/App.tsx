@@ -94,19 +94,23 @@ function App() {
             <p className="preview-label">YOUR BUBBLE</p>
 
             <div className="bubble-preview-area">
-              <div
-                className="bubble-preview"
-                style={{
-                  "--bubble-color": selectedColor,
-                } as React.CSSProperties}
-              >
-                <div className="bubble-rim" />
-                <div className="bubble-reflection" />
-                <div className="bubble-bounce" />
-                <div className="bubble-glint" />
-                <span className="bubble-preview-name">
-                  {bubbleName.trim() || "Bubble Name"}
-                </span>
+              <div className="bubble-float">
+                <div className="bubble-sway">
+                  <div
+                    className="bubble-preview"
+                    style={{
+                      "--bubble-color": selectedColor,
+                    } as React.CSSProperties}
+                  >
+                    <div className="bubble-rim" />
+                    <div className="bubble-reflection" />
+                    <div className="bubble-bounce" />
+                    <div className="bubble-glint" />
+                    <span className="bubble-preview-name">
+                      {bubbleName.trim() || "Bubble Name"}
+                    </span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

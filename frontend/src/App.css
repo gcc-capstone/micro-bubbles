@@ -324,6 +324,58 @@
   box-shadow: 0 0 0 0.15rem var(--color-text);
 }
 
+/* Bubble Animation */
+@keyframes bubble-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  25% {
+    transform: translateY(-0.35rem);
+  }
+
+  50% {
+    transform: translateY(-0.65rem);
+  }
+
+  75% {
+    transform: translateY(-0.35rem);
+  }
+}
+
+@keyframes bubble-sway {
+  0%, 100% {
+    transform: translateX(0) rotate(0deg);
+  }
+
+  25% {
+    transform: translateX(0.15rem) rotate(1deg);
+  }
+
+  50% {
+    transform: translateX(0) rotate(0deg);
+  }
+
+  75% {
+    transform: translateX(-0.15rem) rotate(-1deg);
+  }
+}
+
+.bubble-float {
+  animation: bubble-float 5s ease-in-out infinite;
+}
+
+.bubble-sway {
+  animation: bubble-sway 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble-float,
+  .bubble-sway {
+    animation: none;
+  }
+}
+
 /* Smaller screens */
 @media (max-width: 40rem) {
   .admin-header {
