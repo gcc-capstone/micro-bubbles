@@ -16,13 +16,6 @@ The main idea of the Bubbles project is to create a social location-sharing app 
 
 Some main features include the ability to create different “Bubbles” for groups such as family, friends, or social clubs and see members’ locations on a map. With geofencing, users can create names loctions using a defined radius. They can turn on notifications for when bubble members enter or leave these circles. Members of a bubble can share messages, photos, and interesting places with pins, either directly or within the group. Users can also utilize features such as location tracking, geofencing, and SOS.
 
-
-> [!IMPORTANT]
-> **INSTRUCTOR COMMENT — ACTION REQUIRED**
->
-> I think you can leave the above as is --- dont need to add the idea of the ski resort here --- we can keep the focus on the end users.
-
-
 ## Representative Tasks
 
 The following representative tasks describe common situations that Bubbles is designed to support. They show how users would interact with the application in realistic scenarios involving location sharing, Bubble management, communication, privacy, and social features. These tasks are important because they help define the core functionality of the application and provide concrete examples of how the proposed features address the needs of friends, families, clubs, and other social groups.
@@ -63,50 +56,29 @@ Ani wants to disable view permission of family pins and photos for others. She h
 
 Ashlea just downloaded the Bubbles app and hopes to create an accurate profile for her purpose for using the app. She chooses a public profile and adds her profile name, profile picture, bio, and chooses to include a link to her instagram account. She also adds a few other hobbies to her profile such as hiking, running, and golf, hoping that others in her area that like these activities will be sugggested to her. That way she can join bubbles of local hikers, runners, and golfers as she is new to town and would love to know the local favorites for hiking trails, running routes, and golf courses. She adds some hiking pictures from her hometown in Colorado and puts the finishing touches on her profile, satisfied with how it looks.
 
-
-> [!IMPORTANT]
-> **INSTRUCTOR COMMENT — ACTION REQUIRED**
->
-> I think you can remove this from mvp
-
-
-10. Task 10: SOS Alert
-
-Ina is driving back to campus late at night from Waffle House when her car breaks down on a back road outside Grove City. She triggers SOS, and Sam and Tim instantly get an alert with her exact location. Sam drives straight to her, saving the day. 
-
-11. Task 11: Bubble Highlights 
+10. Task 10: Bubble Highlights 
 
 Sam, Sydney, Ina, and Tim have a Bubble where they've shared plans and stories all semester, After their fall breaks, Sam pins the trip photos and plan as a highlight. Whenever Sydney, Ina, and Tim wish to reminisce on their core memories, they check the highlight on their home page, and view all the fun photos and food that Sam posted.  
 
-12. Task 12: Feedback Notifications / Quick Alerts
+11. Task 11: Feedback Notifications / Quick Alerts
 
 Sydney wants to get Sam to team meeting. Ina, Sam, Sydney, and Tim are on the same Senior Project team. They decided to use SafePath so they can see where people if they miss or are late for meetings. It is approaching meeting time at the TLC. Sydney, who's always early and on top of things, checks her phone to see where everybody's at. Ina and Tim are both about a minute away at the library, while Sam is still located at the furtherest side of STEM. Sydney sends a question mark emoji to Sam through the quick messages interface on the map page, to which Sam responded with "On my way!" immediately (also in the interface). Not expecting a prompt reply, Sydney checked her phone again after a couple minutes and saw the message on the map still there.
 
-13. Task 13: Custom Pin Drops
+12. Task 12: Custom Pin Drops
 
 Ashlea has been trying to get her Grove City friends in her Bubble to go on more hikes with her. She is currently at Moraine State Park, hiking the Sunken Garden Trail. Since it is a beginner trail, she wants to share it with her Bubble by dropping a pin on the location of the newly discovered trail. She opens the app and chooses to drop the pin onto this Bubble's map, naming it “Sunken Garden Trail: Beginner hiking trail with a secret swimming hole.” She selects the option to notify her friends of this new pin drop and exits out of the app to continue her short hike.
 
-
-> [!IMPORTANT]
-> **INSTRUCTOR COMMENT — ACTION REQUIRED**
->
-> I like this one - does not have to be mvp but prioritize it.
-
-
-14. Task 14: Location Ranking
+13. Task 13: Location Ranking
 
 Sydney recently joined the “Rochester Nature Lovers” bubble that her friends invited her to. She is excited to see the various locations that they have ranked in the app because she wants to go hiking at a new trail tomorrow afternoon. She recently received a notification about a new pin dropped on a park near her by her friends (Task 2). Sydney clicks the app and opens the “Rochester Nature Lovers” bubble to view the top ranked locations and sees that the new pin is Canawaugus Park in Scottsville and has been given 5 stars by many of her friends. She also checks the description and notices there are hiking trails, a bridge over a creek, as well as a rope swing. The next day she arrives and enjoys the bridge jumping so much, that she goes back to the bubble to add another 5-star ranking to Canawaugus Park.
 
-15. Task 15: Calendar Sharing
+14. Task 14: Calendar Sharing
 
 Nia wants to share her events calendar with her fellow hikers. She is the organizer for her hiking club. She invited all the club members to her Hiking bubble on SafePath so everybody can see each other's locations when hiking, and if people are late they know where the crew is. This weekend, Nia is organizing a beginners hike to new people. As group messages are often flooded with hiking memes, Nia decided to put the event on the Calendars page (which will automatically notify people as the event approaches) in addition to sending out a reminder in the bubble's group chat. Nia is happy that people have an easy way to view details of the event, and that she doesn't have to worry about sending out more reminders. 
 
+15. Task 15: Admin Control
 
-> [!IMPORTANT]
-> **INSTRUCTOR COMMENT — ACTION REQUIRED**
->
-> Add one more here please - does not have to be mvp- but i'd like an org, like gcc reslife to be able to create configured app downloads with some pins and bubbles/invitations already created.   
-
+Eric Fehr from reslife is excited to learn that he can manage his Bubble through the Bubble admin webpage. He eagerly logs on to the webpage and locates the SGA Bubble on his main dashboard so he can invite all of his SGA student minions to the Bubble. He hopes that this will make it easier, especially as he notices there is an option to send them all a QR code to join if they are not already a Bubble's app user. He also goes ahead and drops a few pins on their SGA Bubble so the students can view where their meetings, Bible studies, and main office will be this year.  
 
 ## Related Work
 
@@ -137,6 +109,61 @@ Some of the features present in Jumper, such as rating locations or commenting o
 Google Calendar [8] is an excellent example of a well-made calendar program. If Bubbles were to include a calendar feature, it would definitely borrow the multi-calendar feature from Google Calendar, but adapt it to work with individual Bubbles instead (e.g. one calendar per Bubble). Individual calendars are very easy to turn on and off in Google Calendar; we would also add this feature since seeing all of a user's Bubbles's events at once would be too much. Many other features from Google Calendar, such as colored events to differentiate them, recurring event options, and location picker, are all features we would want to add into our own calendar.
 
 There are some features that we would not need from Google Calendar, though. While the shared calendar feature is nice [8], it isn't necessary for our app. Any links for Zoom or Teams meetings would be redundant, since the app is designed for real life location meetups and sharing. Google Calendar also has the option to schedule a Birthday, Event, or Task, instead of just Events. For our purposes, we would just need the Event option, so we would replace that UI element when creating the task with an option to switch which calendar the event is made under. Our team would also likely not implement a notification reminder system like what Google Calendar has [9], simply due to complexity and limited development time. 
+
+## User Testing of UI v1.0 
+
+### Testing Procedure
+
+We had multiple participants test 13 of our representative tasks for our UI Version 1.0. Each tester was asked to navigate through the mobile app to accomplish a few preassigned tasks. Little information was given to the testers before they began; they knew the app’s general purpose, but not how to accomplish any of the tasks they set out to do. 
+
+Each tester therefore had to navigate through the software based on intuition and our design alone. We mostly observed the testers as they completed their tasks, but on occasion we had to provide subtle pointers when they got stuck. Then once they had successfully completed their assigned task, we had them rate their experience out of 5 and provide any helpful feedback. 
+
+### Participants
+
+In total, we had 10 different people test our representative tasks. This group covered a wide range of backgrounds, ages, and proficiencies with technology. Since our app will be targeted for anyone from children to parents to grandparents, it was important that we test a wide range of users. We had a majority of college students, a few high schoolers, and a couple adults participate. Most testers had past experience with using social media, especially Life360 as listed in Related Work, but a few of those had very limited location-based social media experience.
+
+### Results
+
+We had an average tester rating score of 4.15/5 per task, demonstrating that the majority of our representative tasks went smoothly and were easy to navigate. Three out of four of the lowest ranked functions had one cause: the feature existed, but testers had trouble finding it. Whether labels didn’t match expectations, or features were buried, users occasionally took a few tries to locate a function. Another one of the reoccurring issues our testers found was simply incompleteness; some of the representative tasks could not be completed fully with the current UI mockup we had. 2 of our 15 representative tasks have not yet been fully implemented in UI v1.0, and 1 additional representative task had to be added to our original 15 based on user testing. Overall, most testers found it relatively easy to navigate the app, especially after having previously navigated one task.  
+
+Some of the most significant changes for Version 2 are more complete actions for inbox management, adding members, and other incomplete features. Sam Smith told us that adding the ability to create events from the calendar view would greatly aid in making that process smoother. He also noted that zooming out far enough on the map should hide the names of the places on the map for improved readability. Testers also noted that moving the main Bubbles screen icon to the middle of the navigation bar, as well as making it slightly bigger, could lead to more symmetry and would be more intuitive as it is our home page. 
+
+## Improvements from UI v1.0 to UI v2.0
+
+### Custom Pin Drops
+
+The Pin Drop feature had users confused due to unconventional labeling of categories, hidden buttons, and having limited feedback. The actual "Drop Pin" button was underneath the "+" icon which was not the tester's initial thought when navigating to it [Figure 1]. Once users made it to the Pin Details section, more than one of our testers questioned what the meaning of "Type" and its icons was [Figure 2]. They were also confused why there was no notification confirming their pin successfully dropped after they confirmed the details. Additionally, the top of the details menu held a map depicting where their pin would be dropped onto, but no way to scroll the map. Users expressed that they wished they could search the map preview and that it would be live and scrollable [Figure 2]. 
+
+<div style="margin: 2.0rem;">
+  <img src="images/PinDetails.png" alt="Pin Drop Button" width="60%" style="border: 0.125rem solid #ccc; border-radius: 0.5rem; padding: 0.25rem;">
+  <br>
+  <em>Figure 1</em>
+</div>
+
+<div style="margin: 2.0rem;">
+  <img src="images/PinDropButton.png" alt="Pin Detail Section" width="35%" style="border: 0.125rem solid #ccc; border-radius: 0.5rem; padding: 0.25rem;">
+  <br>
+  <em>Figure 2</em>
+</div>
+
+For our UI Version 2.0 we moved the "+" icon into the center of our navigation bar at the bottom of the home page [Figure 3]. We also removed the extra buttons such as inbox and profile from the main nav bar as seen in [Figure 1] to reduce the cognitive load for our users.
+
+Then we also updated the map preview the be a live preview for our app users [Figure 4]. The old "Type" lable is now "Category" to be a better descripter of the function which was suggested by our testers. Adding additional labels for each icon also made it more intuitive that it describes the type of pin. Calling it category also makes it easier to understand for filtering pins by category later on.
+
+<div style="margin: 2.0rem;">
+  <img src="images/PinDropUI12.png" alt="Pin Detail Section" width="35%" style="border: 0.125rem solid #ccc; border-radius: 0.5rem; padding: 0.25rem;">
+  <br>
+  <em>Figure 3</em>
+</div>
+
+
+<div style="margin: 2.0rem;">
+  <img src="images/PinDetailsUI2.png" alt="Pin Detail Section" width="35%" style="border: 0.125rem solid #ccc; border-radius: 0.5rem; padding: 0.25rem;">
+  <br> 
+  <em>Figure 4</em>
+</div>
+
+## Geofencing 
 
 ## Bibliography
 
