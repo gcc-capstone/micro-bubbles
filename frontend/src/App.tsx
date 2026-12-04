@@ -44,6 +44,15 @@ function App() {
     }
   }
 
+  async function handleDeleteBubble(bubbleId: string) {
+    try {
+        await deleteBubble(bubbleId);
+        console.log("Bubble deleted successfully");
+    } catch (error) {
+        console.error("Error deleting Bubble:", error);
+    }
+  }
+
   return (
     <div className="admin-page">
       <header className="admin-header">
