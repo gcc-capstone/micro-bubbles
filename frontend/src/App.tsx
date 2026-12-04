@@ -1,5 +1,6 @@
 import { useState } from "react";
 import "./App.css";
+import { createBubble, deleteBubble } from "./api/bubbles";
 
 const bubbleColors = [
   "#3E8ED0", // Blue
