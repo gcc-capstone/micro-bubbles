@@ -162,6 +162,26 @@ function BubbleDashboard() {
         setErrorMessage("");
     }
 
+    function handleRemoveMember(bubble: BubbleRecord, userId: string) {
+        const currentMembers = bubbleMembers[bubble.bubbleId] || [];
+
+        const bubbleModel = new Bubble(
+            bubble.bubbleId,
+            bubble.name,
+            "demo-admin",
+            bubble.isPrivate,
+            bubble.details,
+            [...currentMembers]
+        );
+
+        bubbleModel.removeMember(userId);
+
+        setBubbleMembers((current) => ({
+            ...current,
+            [bubble.bubbleId]: bubbleModel.members,
+        }));
+    }
+
     const sortedBubbles = [...bubbles].sort((a, b) => {
         if (sortBy === "name") {
             return a.name.localeCompare(b.name);
@@ -288,12 +308,26 @@ function BubbleDashboard() {
 
                         <h3>Current Members</h3>
 
-                        {(bubbleMembers[selectedBubble.bubbleId] || []).map(
-                            (user) => (
-                                <p key={user.userId}>
-                                    {user.name} — {user.email}
-                                </p>
-                            )
+                        {(bubbleMembers[selectedBubble.bubbleId] || []).length === 0 ? (
+                            <p>No members have been added yet.</p>
+                        ) : (
+                            (bubbleMembers[selectedBubble.bubbleId] || []).map((user) => (
+                                <div className="member-row" key={user.userId}>
+                                    <div>
+                                        <strong>{user.name}</strong>
+                                        <p>{user.email}</p>
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            handleRemoveMember(selectedBubble, user.userId)
+                                        }
+                                    >
+                                        Remove
+                                    </button>
+                                </div>
+                            ))
                         )}
                     </div>
                 </div>

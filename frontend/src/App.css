@@ -109,6 +109,19 @@
     border-radius: 0.75rem;
 }
 
+.member-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 0.0625rem solid #ddd;
+}
+
+.member-row p {
+    margin: 0.25rem 0 0;
+}
+
 /* Header */
 .admin-header {
   display: flex;
