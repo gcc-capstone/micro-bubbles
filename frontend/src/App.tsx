@@ -18,18 +18,30 @@ function App() {
   const [bubbleDetails, setBubbleDetails] = useState("");
   const [isPrivate, setIsPrivate] = useState(false);
 
-  function handleCreateBubble(event: React.SubmitEvent<HTMLFormElement>) {
+  async function handleCreateBubble(
+    event: React.SubmitEvent<HTMLFormElement>
+  ) {
     event.preventDefault();
 
     const trimmedName = bubbleName.trim();
 
     if (!trimmedName) return;
 
-    // Temporary: this will connect to the backend later.
-    setCreatedBubble(trimmedName);
-    setBubbleName("");
-    setBubbleDetails("");
-    setIsPrivate(false);
+    try {
+      const result = await createBubble({
+        name: trimmedName,
+        details: bubbleDetails.trim() || null,
+        isPrivate: isPrivate,
+      });
+
+      setCreatedBubble(result.name);
+      setBubbleName("");
+      setBubbleDetails("");
+      setIsPrivate(false);
+    } catch (error) {
+      console.error("Error creating Bubble:", error);
+      alert("Could not create Bubble. Please try again.");
+    }
   }
 
   return (
