@@ -1,0 +1,496 @@
+.admin-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header */
+.admin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem clamp(1.5rem, 5vw, 4rem);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.admin-header h1 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.admin-header h1 span {
+  color: var(--color-accent);
+}
+
+.admin-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--color-text-muted);
+}
+
+/* Main content */
+.admin-content {
+  width: min(100% - 3rem, 45rem);
+  margin: 0 auto;
+  padding: clamp(3rem, 8vw, 5rem) 0;
+  flex: 1;
+}
+
+.welcome-section {
+  margin-bottom: 2rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.75rem;
+  color: var(--color-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.welcome-section h2 {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  color: var(--color-text);
+}
+
+.welcome-section > p:last-child {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* Create Bubble card */
+.create-card h3 {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  color: var(--color-text);
+}
+
+.card-description {
+  margin: 0 0 1.5rem;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* Form */
+.create-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.create-card label {
+  margin-top: 0.5rem;
+  margin-bottom: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.create-card input {
+  width: 100%;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 1rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.create-card input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.create-card input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 0.2rem var(--color-primary-soft);
+}
+
+
+/* Create Bubble button */
+.create-card form > button.create-button {
+  width: 100%;
+  margin-top: 1rem;
+  padding: 1rem 1.5rem;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: var(--color-surface);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 0.25rem 0.6rem rgba(31, 133, 146, 0.2);
+  transition: background-color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+.create-card form > button.create-button:hover {
+  background: var(--color-primary-dark);
+  transform: translateY(-0.1rem);
+  box-shadow: 0 0.35rem 0.8rem rgba(31, 133, 146, 0.25);
+}
+
+.create-card form > button.create-button:active {
+  transform: scale(0.98);
+  box-shadow: none;
+}
+
+.create-card form > button.create-button:focus-visible {
+  outline: 0.2rem solid var(--color-accent);
+  outline-offset: 0.2rem;
+}
+
+/* Success message */
+.success-message {
+  margin-top: 1.5rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--color-secure);
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-soft);
+}
+
+.success-message h3 {
+  margin: 0 0 0.5rem;
+  color: var(--color-secure);
+  font-size: 1rem;
+}
+
+.success-message p {
+  margin: 0 0 0.5rem;
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.success-message small {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+/* Footer */
+.admin-page footer {
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+/* Soap Bubble visual */
+.create-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(15rem, 0.8fr);
+  gap: 2rem;
+  align-items: center;
+  padding: clamp(1.5rem, 4vw, 2rem);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.form-section {
+  min-width: 0;
+}
+
+.preview-section {
+  width: 100%;
+  padding: 2rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-primary-soft);
+  border-radius: var(--radius-md);
+}
+
+.preview-label {
+  margin: 0 0 1rem;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.bubble-preview-area {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 14rem;
+}
+
+.bubble-preview {
+  --bubble-color: #3E8ED0;
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(9rem, 45vw, 12rem);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--bubble-color), transparent 55%);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--bubble-color) 7%, white);
+  box-shadow:
+    0 0.5rem 1.5rem color-mix(in srgb, var(--bubble-color) 20%, transparent),
+    inset 0 0 1.25rem color-mix(in srgb, var(--bubble-color) 8%, transparent);
+}
+
+.bubble-rim {
+  position: absolute;
+  inset: 6%;
+  border: 0.25rem solid color-mix(in srgb, var(--bubble-color), transparent 85%);
+  border-radius: 50%;
+}
+
+.bubble-reflection {
+  position: absolute;
+  inset: 8%;
+  border: 0.2rem solid transparent;
+  border-top-color: rgba(255, 255, 255, 0.95);
+  border-radius: 50%;
+  transform: rotate(-45deg);
+}
+
+.bubble-bounce {
+  position: absolute;
+  inset: 12%;
+  border: 0.15rem solid transparent;
+  border-bottom-color: rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  transform: rotate(-45deg);
+}
+
+.bubble-glint {
+  position: absolute;
+  top: 26%;
+  left: 26%;
+  width: 8%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: white;
+}
+
+.bubble-preview span {
+  position: relative;
+  z-index: 1;
+  max-width: 78%;
+  overflow-wrap: anywhere;
+  text-align: center;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.preview-hint {
+  margin: 1rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+/* Bubble color picker */
+.color-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.color-option {
+  width: 2.25rem;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0.2rem solid white;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 0 0 1px var(--color-border);
+}
+
+.color-option.selected {
+  box-shadow: 0 0 0 0.15rem var(--color-text);
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.form-field textarea {
+  width: 100%;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  resize: vertical;
+  min-height: 6rem;
+}
+
+.form-field textarea:focus {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.field-hint {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+.privacy-setting {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.privacy-description p {
+  margin: 0.375rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.toggle {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 3rem;
+  height: 1.75rem;
+  cursor: pointer;
+}
+
+.toggle input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  background: var(--color-border);
+  border-radius: var(--radius-pill);
+  transition: background 0.2s ease;
+}
+
+.toggle-slider::before {
+  content: "";
+  position: absolute;
+  width: 1.25rem;
+  height: 1.25rem;
+  left: 0.25rem;
+  top: 0.25rem;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.2s ease;
+}
+
+.toggle input:checked + .toggle-slider {
+  background: var(--color-primary);
+}
+
+.toggle input:checked + .toggle-slider::before {
+  transform: translateX(1.25rem);
+}
+
+.toggle input:focus-visible + .toggle-slider {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* Bubble Animation */
+@keyframes bubble-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  25% {
+    transform: translateY(-0.35rem);
+  }
+
+  50% {
+    transform: translateY(-0.65rem);
+  }
+
+  75% {
+    transform: translateY(-0.35rem);
+  }
+}
+
+@keyframes bubble-sway {
+  0%, 100% {
+    transform: translateX(0) rotate(0deg);
+  }
+
+  25% {
+    transform: translateX(0.15rem) rotate(1deg);
+  }
+
+  50% {
+    transform: translateX(0) rotate(0deg);
+  }
+
+  75% {
+    transform: translateX(-0.15rem) rotate(-1deg);
+  }
+}
+
+.bubble-float {
+  animation: bubble-float 5s ease-in-out infinite;
+}
+
+.bubble-sway {
+  animation: bubble-sway 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble-float,
+  .bubble-sway {
+    animation: none;
+  }
+}
+
+/* Smaller screens */
+@media (max-width: 40rem) {
+  .admin-header {
+    padding: 1rem 1.25rem;
+  }
+
+  .admin-content {
+    width: calc(100% - 2.5rem);
+    padding: 2.5rem 0;
+  }
+
+  .admin-label {
+    font-size: 0.6875rem;
+  }
+
+  .create-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .preview-section {
+    grid-row: 1;
+  }
+}
