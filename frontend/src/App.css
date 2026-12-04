@@ -35,9 +35,9 @@
 
 /* Main content */
 .admin-content {
-  width: min(100% - 3rem, 45rem);
+  width: min(calc(100% - 4rem), 88rem);
   margin: 0 auto;
-  padding: clamp(3rem, 8vw, 5rem) 0;
+  padding: clamp(3rem, 6vw, 5rem) 0;
   flex: 1;
 }
 
@@ -97,7 +97,7 @@
   color: var(--color-text);
 }
 
-.create-card input {
+.create-card input:not([type="checkbox"]) {
   width: 100%;
   padding: 0.875rem 1rem;
   border: 1px solid var(--color-border);
@@ -190,10 +190,10 @@
 /* Soap Bubble visual */
 .create-card {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(15rem, 0.8fr);
-  gap: 2rem;
-  align-items: center;
-  padding: clamp(1.5rem, 4vw, 2rem);
+  grid-template-columns: minmax(0, 1.1fr) minmax(22rem, 0.9fr);
+  gap: clamp(2rem, 4vw, 4rem);
+  align-items: stretch;
+  padding: clamp(2rem, 4vw, 3.5rem);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -224,11 +224,24 @@
   letter-spacing: 0.1em;
 }
 
+.preview-section {
+  width: 100%;
+  min-height: 28rem;
+  padding: clamp(2rem, 4vw, 3rem);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-primary-soft);
+  border-radius: var(--radius-md);
+}
+
 .bubble-preview-area {
   display: grid;
   place-items: center;
   width: 100%;
-  min-height: 14rem;
+  min-height: 22rem;
 }
 
 .bubble-preview {
@@ -238,7 +251,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: clamp(9rem, 45vw, 12rem);
+  width: clamp(12rem, 22vw, 18rem);
   aspect-ratio: 1;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--bubble-color), transparent 55%);
@@ -472,7 +485,7 @@
 }
 
 /* Smaller screens */
-@media (max-width: 40rem) {
+@media (max-width: 60rem) {
   .admin-header {
     padding: 1rem 1.25rem;
   }
@@ -492,5 +505,14 @@
 
   .preview-section {
     grid-row: 1;
+    min-height: 22rem;
+  }
+
+  .bubble-preview-area {
+    min-height: 17rem;
+  }
+
+  .bubble-preview {
+    width: clamp(11rem, 35vw, 15rem);
   }
 }
