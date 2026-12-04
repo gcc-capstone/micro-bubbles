@@ -33,3 +33,14 @@ export async function deleteBubble(bubbleId: string) {
 
     return response.json();
 }
+
+// GET: Retrieve all Bubbles
+export async function getBubbles() {
+    const response = await fetch(`${API_URL}/api/bubbles`);
+
+    if (!response.ok) {
+        throw new Error("Failed to retrieve Bubbles");
+    }
+
+    return response.json();
+}
