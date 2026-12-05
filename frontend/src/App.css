@@ -4,6 +4,124 @@
   flex-direction: column;
 }
 
+/* Nav bar */
+.logo {
+  text-decoration: none;
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.logo span {
+  color: var(--color-accent);
+}
+
+.admin-nav {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.admin-nav a {
+  text-decoration: none;
+  color: var(--color-text-muted);
+  font-weight: 700;
+  transition: color 0.2s ease;
+}
+
+.admin-nav a:hover {
+  color: var(--color-primary);
+}
+
+.admin-nav a.active {
+  color: var(--color-primary);
+}
+
+/* Modals for BubbleDashboard */
+.bubble-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+}
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    padding: 1.25rem;
+}
+
+.modal {
+    background: white;
+    color: #222;
+    padding: 2rem;
+    border-radius: 1rem;
+    width: 100%;
+    max-width: 28rem;
+    position: relative;
+    box-sizing: border-box;
+}
+
+.modal-close {
+    position: absolute;
+    right: 1rem;
+    top: 0.75rem;
+    font-size: 1.5rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.modal form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 1.25rem 0;
+}
+
+.modal input {
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 0.5rem;
+    font: inherit;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.qr-modal {
+    text-align: center;
+}
+
+.qr-container {
+    display: flex;
+    justify-content: center;
+    padding: 1.5rem;
+    margin: 1.25rem 0;
+    background: white;
+    border: 1px solid #eee;
+    border-radius: 0.75rem;
+}
+
+.member-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 0.0625rem solid #ddd;
+}
+
+.member-row p {
+    margin: 0.25rem 0 0;
+}
+
 /* Header */
 .admin-header {
   display: flex;
@@ -35,9 +153,9 @@
 
 /* Main content */
 .admin-content {
-  width: min(100% - 3rem, 45rem);
+  width: min(calc(100% - 4rem), 88rem);
   margin: 0 auto;
-  padding: clamp(3rem, 8vw, 5rem) 0;
+  padding: clamp(3rem, 6vw, 5rem) 0;
   flex: 1;
 }
 
@@ -97,7 +215,7 @@
   color: var(--color-text);
 }
 
-.create-card input {
+.create-card input:not([type="checkbox"]) {
   width: 100%;
   padding: 0.875rem 1rem;
   border: 1px solid var(--color-border);
@@ -190,10 +308,10 @@
 /* Soap Bubble visual */
 .create-card {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(15rem, 0.8fr);
-  gap: 2rem;
-  align-items: center;
-  padding: clamp(1.5rem, 4vw, 2rem);
+  grid-template-columns: minmax(0, 1.1fr) minmax(22rem, 0.9fr);
+  gap: clamp(2rem, 4vw, 4rem);
+  align-items: stretch;
+  padding: clamp(2rem, 4vw, 3.5rem);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -224,11 +342,24 @@
   letter-spacing: 0.1em;
 }
 
+.preview-section {
+  width: 100%;
+  min-height: 28rem;
+  padding: clamp(2rem, 4vw, 3rem);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-primary-soft);
+  border-radius: var(--radius-md);
+}
+
 .bubble-preview-area {
   display: grid;
   place-items: center;
   width: 100%;
-  min-height: 14rem;
+  min-height: 22rem;
 }
 
 .bubble-preview {
@@ -238,7 +369,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: clamp(9rem, 45vw, 12rem);
+  width: clamp(12rem, 22vw, 18rem);
   aspect-ratio: 1;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--bubble-color), transparent 55%);
@@ -419,6 +550,99 @@
   outline-offset: 3px;
 }
 
+/* Bubble Dashboard */
+
+.bubble-dashboard {
+    margin-top: 3rem;
+    padding: 2rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+}
+
+.bubble-dashboard h2 {
+    margin-top: 0;
+    font-family: var(--font-heading);
+    color: var(--color-text);
+}
+
+.dashboard-controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 1.5rem 0;
+}
+
+.dashboard-controls select {
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    font: inherit;
+}
+
+.bubble-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.bubble-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.bubble-row h3 {
+    margin: 0 0 0.5rem;
+}
+
+.bubble-row p {
+    color: var(--color-text-muted);
+}
+
+.bubble-row button {
+    padding: 0.75rem 1.25rem;
+    border: none;
+    border-radius: var(--radius-pill);
+    background: #cee5f4;
+    color: var(--color-primary-dark);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.button-row button,
+.modal .button-row-button {
+    padding: 0.6rem 1rem;
+    border: none;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-primary);
+    color: var(--color-surface);
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 700;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.button-row button:hover,
+.modal .button-row-button:hover {
+    background-color: var(--color-primary-dark);
+    color: var(--color-surface);
+}
+
+@media (max-width: 40rem) {
+    .bubble-row {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
 /* Bubble Animation */
 @keyframes bubble-float {
   0%, 100% {
@@ -472,7 +696,7 @@
 }
 
 /* Smaller screens */
-@media (max-width: 40rem) {
+@media (max-width: 60rem) {
   .admin-header {
     padding: 1rem 1.25rem;
   }
@@ -492,5 +716,14 @@
 
   .preview-section {
     grid-row: 1;
+    min-height: 22rem;
+  }
+
+  .bubble-preview-area {
+    min-height: 17rem;
+  }
+
+  .bubble-preview {
+    width: clamp(11rem, 35vw, 15rem);
   }
 }
