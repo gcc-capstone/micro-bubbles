@@ -5,6 +5,7 @@ export async function createBubble(bubbleData: {
     name: string;
     details: string | null;
     isPrivate: boolean;
+    ownerId: string;
 }) {
     const response = await fetch(`${API_URL}/api/bubbles`, {
         method: "POST",

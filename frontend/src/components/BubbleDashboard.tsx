@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import { getBubbles, deleteBubble } from "../api/bubbles";
+// import { useEffect, useState } from "react";
+// import { getBubbles, deleteBubble } from "../api/bubbles";
+import { useState } from "react";
 import { User } from "../models/User";
 import { Bubble } from "../models/Bubble";
 import { QRCodeSVG } from "qrcode.react";

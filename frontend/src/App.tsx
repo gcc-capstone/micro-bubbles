@@ -1,7 +1,9 @@
 import { useState } from "react";
 import "./App.css";
-import { createBubble, deleteBubble } from "./api/bubbles";
+// import { createBubble, deleteBubble } from "./api/bubbles";
+import { createBubble } from "./api/bubbles";
 import BubbleDashboard from "./components/BubbleDashboard";
+import { User } from "./models/User";
 
 const bubbleColors = [
   "#3E8ED0", // Blue
@@ -11,6 +13,16 @@ const bubbleColors = [
   "#D9822F", // Orange
   "#D9638A", // Pink
 ];
+
+// Placeholder for logged in user that creates the bubbles (admin or regular user)
+const currentUser = new User(
+    "user1",
+    "Maya",
+    "Chen",
+    "mayac",
+    "maya@email.com",
+    "555-0101"
+);
 
 function App() {
   const [bubbleName, setBubbleName] = useState("");
@@ -29,11 +41,13 @@ function App() {
     if (!trimmedName) return;
 
     try {
-      const result = await createBubble({
+      const result =await createBubble({
         name: trimmedName,
         details: bubbleDetails.trim() || null,
-        isPrivate: isPrivate,
-      });
+        isPrivate,
+        ownerId: currentUser.userId, 
+        // user that is currently logged in
+    });
 
       setCreatedBubble(result.name);
       setBubbleName("");
@@ -42,15 +56,6 @@ function App() {
     } catch (error) {
       console.error("Error creating Bubble:", error);
       alert("Could not create Bubble. Please try again.");
-    }
-  }
-
-  async function handleDeleteBubble(bubbleId: string) {
-    try {
-        await deleteBubble(bubbleId);
-        console.log("Bubble deleted successfully");
-    } catch (error) {
-        console.error("Error deleting Bubble:", error);
     }
   }
 
