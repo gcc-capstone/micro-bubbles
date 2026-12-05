@@ -301,7 +301,8 @@ function BubbleDashboard() {
                                 required
                             />
 
-                            <button type="submit">
+                            <button type="submit" className="button-row-button">
+                                
                                 Add User
                             </button>
                         </form>
@@ -320,6 +321,7 @@ function BubbleDashboard() {
 
                                     <button
                                         type="button"
+                                        className="button-row-button"
                                         onClick={() =>
                                             handleRemoveMember(selectedBubble, user.userId)
                                         }
@@ -347,8 +349,9 @@ function BubbleDashboard() {
                         <h2>{showQR.name}</h2>
                         <p>Scan this code to join the Bubble.</p>
 
+                        {/* example.com is a placeholder - will be replaced later with the join page/login for Bubbles app */}
                         <div className="qr-container">
-                            <QRCodeSVG
+                            <QRCodeSVG 
                                 value={`https://example.com/join?bubbleId=${showQR.bubbleId}`}
                                 size={220}
                                 level="H"
@@ -359,6 +362,7 @@ function BubbleDashboard() {
 
                         <button
                             type="button"
+                            className="button-row-button"
                             onClick={() => window.print()}
                         >
                             Print QR Code

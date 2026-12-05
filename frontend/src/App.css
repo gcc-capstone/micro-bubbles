@@ -610,10 +610,30 @@
     padding: 0.75rem 1.25rem;
     border: none;
     border-radius: var(--radius-pill);
-    background: #FCE8E8;
-    color: var(--color-danger);
+    background: #cee5f4;
+    color: var(--color-primary-dark);
     font-weight: 700;
     cursor: pointer;
+}
+
+.button-row button,
+.modal .button-row-button {
+    padding: 0.6rem 1rem;
+    border: none;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-primary);
+    color: var(--color-surface);
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 700;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.button-row button:hover,
+.modal .button-row-button:hover {
+    background-color: var(--color-primary-dark);
+    color: var(--color-surface);
 }
 
 @media (max-width: 40rem) {
