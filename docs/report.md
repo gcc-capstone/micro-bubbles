@@ -113,7 +113,7 @@ There are some features that we would not need from Google Calendar, though. Whi
 ### 6. FlashMyBeacon 
 Flash My Beacon is a simple, web-based app used to share your location at large events. Flash My Beacon works by creating a live session and sharing the link. Once the link is joined, everyone can see each other on the website. This is an interesting implementation of real-time location sharing, while being specifically tied to events. The radar view, map view, and list view of the people around you gives an efficient interface for finding the people that you need and starting what they call a beacon is extremely simple [10]. Their main selling points here are speed and simplicity, onboarding is a true minimum. 
 
-There's a couple parts of this that would be helpful to have. The first is a simplified map view focused more on the people and less on the actual surrounding roads and terrains just enough to see how far people are away and roughly where they are. A second thing that Flash My Beacon does well that would be helpful to include is the radar view. This one is helpful for For finding other people, not just seeing where other people are. 
+Two nice features that our team could look into: first, a simplified map view focused on the people. Second, the radar view to see the otehr people as dots, with a distance. The radar view  is helpful for finding other people, not just seeing where other people are. 
 
 ## User Testing of UI v1.0 
 
