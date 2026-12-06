@@ -142,7 +142,7 @@ Some of the most significant changes for Version 2 are more complete actions for
 
 ### Custom Pin Drops
 
-The Pin Drop feature had users confused due to unconventional labeling of categories, hidden buttons, and having limited feedback. The actual "Drop Pin" button was underneath the "+" icon which was not the tester's initial thought when navigating to it [Figure 1]. Once users made it to the Pin Details section, more than one of our testers questioned what the meaning of "Type" and its icons was [Figure 2]. They were also confused why there was no notification confirming their pin successfully dropped after they confirmed the details. Additionally, the top of the details menu held a map depicting where their pin would be dropped onto, but no way to scroll the map. Users expressed that they wished they could search the map preview and that it would be live and scrollable [Figure 2]. 
+The Pin Drop feature had users confused due to unconventional labeling of categories, hidden buttons, and having limited feedback. The actual "Drop Pin" button was underneath the "+" icon which was not the tester's initial thought when navigating to it [Figure 1]. Once users made it to the Pin Details section, more than one of our testers questioned what the meaning of "Type" and its icons was [Figure 2]. They were also confused why there was no notification confirming their pin successfully dropped after they confirmed the details. Additionally, a second feature which would need updating was that the the top of the details menu held a map depicting where their pin would be dropped onto, but no way to scroll the map. Users expressed that they wished they could search the map preview and that it would be live and scrollable [Figure 2]. 
 
 <div style="margin: 2.0rem;">
   <img src="images/PinDetails.png" alt="Pin Drop Button" width="60%" style="border: 0.125rem solid #ccc; border-radius: 0.5rem; padding: 0.25rem;">
@@ -158,7 +158,7 @@ The Pin Drop feature had users confused due to unconventional labeling of catego
 
 For our UI Version 2.0 we moved the "+" icon into the center of our navigation bar at the bottom of the home page [Figure 3]. We also removed the extra buttons such as inbox and profile from the main nav bar as seen in [Figure 1] to reduce the cognitive load for our users.
 
-Then we also updated the map preview the be a live preview for our app users [Figure 4]. The old "Type" lable is now "Category" to be a better descripter of the function which was suggested by our testers. Adding additional labels for each icon also made it more intuitive that it describes the type of pin. Calling it category also makes it easier to understand for filtering pins by category later on.
+A second update was for the map preview to be a live preview for our app users [Figure 4]. The old "Type" lable is now "Category" to be a better descripter of the function which was suggested by our testers. Adding additional labels for each icon also made it more intuitive that it describes the type of pin. Calling it category also makes it easier to understand for filtering pins by category later on.
 
 <div style="margin: 2.0rem;">
   <img src="images/PinDropUI12.png" alt="Pin Detail Section" width="35%" style="border: 0.125rem solid #ccc; border-radius: 0.5rem; padding: 0.25rem;">
@@ -172,8 +172,6 @@ Then we also updated the map preview the be a live preview for our app users [Fi
   <br> 
   <em>Figure 4</em>
 </div>
-
-## Geofencing 
 
 ## Bibliography
 
