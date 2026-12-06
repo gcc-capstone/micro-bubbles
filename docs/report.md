@@ -115,13 +115,17 @@ Flash My Beacon is a simple, web-based app used to share your location at large 
 
 Two nice features that our team could look into: first, a simplified map view focused on the people. Second, the radar view to see the otehr people as dots, with a distance. The radar view  is helpful for finding other people, not just seeing where other people are. 
 
+### 7. Glympse
+Glympse is another location sharing application. It has a lot of similar features to bubbles, including share your ETA, which is a quick hands-free way, create messages, which allows you to have built-in templates for messages to be sent. Aside from location sharing, they also have a premium tag which allows a user to share a branded map or a churny visible instead of a standard and limited live map. 
+
+
 ## User Testing of UI v1.0 
 
 ### Testing Procedure
 
 We had multiple participants test 13 of our representative tasks for our UI Version 1.0. Each tester was asked to navigate through the mobile app to accomplish a few preassigned tasks. Little information was given to the testers before they began; they knew the app’s general purpose, but not how to accomplish any of the tasks they set out to do. 
 
-Each tester therefore had to navigate through the software based on intuition and our design alone. We mostly observed the testers as they completed their tasks, but on occasion we had to provide subtle pointers when they got stuck. Then once they had successfully completed their assigned task, we had them rate their experience out of 5 and provide any helpful feedback. 
+Each tester therefore had to navigate through the software based on intuition and our design alone. We mostly observed the testers as they completed their tasks, but on occasion we had to provide subtle pointers when they got stuck. Then once they had successfully completed their assigned task, we had them rate their experience out of 5 and provide any helpful feedback.
 
 ### Participants
 
