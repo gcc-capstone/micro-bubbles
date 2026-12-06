@@ -110,6 +110,9 @@ Google Calendar [8] is an excellent example of a well-made calendar program. If 
 
 There are some features that we would not need from Google Calendar, though. While the shared calendar feature is nice [8], it isn't necessary for our app. Any links for Zoom or Teams meetings would be redundant, since the app is designed for real life location meetups and sharing. Google Calendar also has the option to schedule a Birthday, Event, or Task, instead of just Events. For our purposes, we would just need the Event option, so we would replace that UI element when creating the task with an option to switch which calendar the event is made under. Our team would also likely not implement a notification reminder system like what Google Calendar has [9], simply due to complexity and limited development time. 
 
+### 6. FlashMyBeacon 
+Flash My Beacon is a simple, web-based app used to share your location at large events. Flash My Beacon works by creating a live session and sharing the link. Once the link is joined, everyone can see each other on the website. This is an interesting example of providing real-time location sharing within a confined space for a specific purpose. The radar view, map view, and list view of the people around you gives an efficient interface for finding the people that you need and starting what they call a beacon is extremely simple [10]. The features that are most useful here are fast joining and access to the location sharing. 
+
 ## User Testing of UI v1.0 
 
 ### Testing Procedure
