@@ -116,8 +116,9 @@ Flash My Beacon is a simple, web-based app used to share your location at large 
 Two nice features that our team could look into: first, a simplified map view focused on the people. Second, the radar view to see the otehr people as dots, with a distance. The radar view  is helpful for finding other people, not just seeing where other people are. 
 
 ### 7. Glympse
-Glympse is another location sharing application. It has a lot of similar features to bubbles, including share your ETA, which is a quick hands-free way, create messages, which allows you to have built-in templates for messages to be sent. Aside from location sharing, they also have a premium tag which allows a user to share a branded map or a churny visible instead of a standard and limited live map. 
+Glympse is another location sharing application. It has a lot of similar features to bubbles, including share your ETA, which is a quick hands-free way, create messages, which allows you to have built-in templates for messages to be sent. Aside from location sharing, they also have a premium tag which allows a user to share a branded map or a journey visible instead of a standard and limited live map. 
 
+Glympse has a nice feature: notifications and a branded map that allows families and large groups coordinate meetups by showing where group members are along their routes. Notifications can tell the group how far away people are from the meeting spot, so everyone can decide when to head out or whether to wait. I think this could be a really nice feature to add. It is definitely not MVP. But as a selling point for families or organizations, keeps people on track, especially when there's a lot of moving parts. 
 
 ## User Testing of UI v1.0 
 
