@@ -1,5 +1,9 @@
 import { useState } from "react";
 import "./App.css";
+// import { createBubble, deleteBubble } from "./api/bubbles";
+import { createBubble } from "./api/bubbles";
+import BubbleDashboard from "./components/BubbleDashboard";
+import { User } from "./models/User";
 
 const bubbleColors = [
   "#3E8ED0", // Blue
@@ -10,6 +14,16 @@ const bubbleColors = [
   "#D9638A", // Pink
 ];
 
+// Placeholder for logged in user that creates the bubbles (admin or regular user)
+const currentUser = new User(
+    "user1",
+    "Maya",
+    "Chen",
+    "mayac",
+    "maya@email.com",
+    "555-0101"
+);
+
 function App() {
   const [bubbleName, setBubbleName] = useState("");
   const [selectedColor, setSelectedColor] = useState(bubbleColors[0]);
@@ -17,18 +31,32 @@ function App() {
   const [bubbleDetails, setBubbleDetails] = useState("");
   const [isPrivate, setIsPrivate] = useState(false);
 
-  function handleCreateBubble(event: React.SubmitEvent<HTMLFormElement>) {
+  async function handleCreateBubble(
+    event: React.SubmitEvent<HTMLFormElement>
+  ) {
     event.preventDefault();
 
     const trimmedName = bubbleName.trim();
 
     if (!trimmedName) return;
 
-    // Temporary: this will connect to the backend later.
-    setCreatedBubble(trimmedName);
-    setBubbleName("");
-    setBubbleDetails("");
-    setIsPrivate(false);
+    try {
+      const result =await createBubble({
+        name: trimmedName,
+        details: bubbleDetails.trim() || null,
+        isPrivate,
+        ownerId: currentUser.userId, 
+        // user that is currently logged in
+    });
+
+      setCreatedBubble(result.name);
+      setBubbleName("");
+      setBubbleDetails("");
+      setIsPrivate(false);
+    } catch (error) {
+      console.error("Error creating Bubble:", error);
+      alert("Could not create Bubble. Please try again.");
+    }
   }
 
   return (
@@ -158,6 +186,8 @@ function App() {
             </small>
           </div>
         )}
+
+        <BubbleDashboard />
       </main>
 
       <footer>Bubbles Admin Portal</footer>
