@@ -1,8 +1,17 @@
 import { useState } from 'react';
-import { PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
+import { LayoutAnimation, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 
 export default function HomeSheet() {
   const [sheetOpen, setSheetOpen] = useState(false);
+
+  /**
+   * Open/close sheet with animation
+   * @param open open or close sheet
+   */
+  function moveSheet(open: boolean) {
+    LayoutAnimation.easeInEaseOut();
+    setSheetOpen(open);
+  }
 
   // PanResponder is React Native's drag detector
   const pan = PanResponder.create({
@@ -10,7 +19,7 @@ export default function HomeSheet() {
     onMoveShouldSetPanResponderCapture: (_, g) => Math.abs(g.dy) > 8,
 
     // On responde release, open if moved up (close if moved down)
-    onPanResponderRelease: (_, g) => setSheetOpen(g.dy < 0),
+    onPanResponderRelease: (_, g) => moveSheet(g.dy < 0),
   });
 
   return (
@@ -18,7 +27,7 @@ export default function HomeSheet() {
       {/* Pressable is a pressable wrapper that takes an onPress function.
         * onPress takes a function that it can call later, hence the () =>
         */}
-      <Pressable style={styles.sheetHeader} onPress={() => setSheetOpen(!sheetOpen)}>
+      <Pressable style={styles.sheetHeader} onPress={() => moveSheet(!sheetOpen)}>
         <Text style={styles.sheetTitle}>Family</Text>
       </Pressable>
 
