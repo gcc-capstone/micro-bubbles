@@ -1,20 +1,56 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Dimensions, LayoutAnimation, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
+
+// Heights
+const CLOSED = 100;
+const OPEN = Dimensions.get('window').height * 0.6;
 
 export default function HomeSheet() {
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [drag, setDrag] = useState(0); // how far finger has moved
+
+  // Start from open or closed height, then follow finger
+  const startHeight = sheetOpen ? OPEN : CLOSED;
+  const height = Math.min(OPEN, Math.max(CLOSED, startHeight - drag));
+
+  /**
+   * Open/close sheet with animation
+   * @param open if sheet is currently open
+   */
+  function moveSheet(open: boolean) {
+    // 150 ms snaptime, opacity for text to fade in/out
+    LayoutAnimation.configureNext(LayoutAnimation.create(300, 'easeInEaseOut', 'opacity'));  
+    setSheetOpen(open);
+    setDrag(0);
+  }
+
+  // PanResponder is React Native's drag detector
+  // We never need setPan
+  // Remember this between redraws
+  const [pan, _] = useState(() =>
+    PanResponder.create({
+      // Respond when finger (g for gesture) moves 8 dp up or down
+      onMoveShouldSetPanResponderCapture: (_, g) => Math.abs(g.dy) > 8,
+
+      // While dragging, follow the finger
+      onPanResponderMove: (_, g) => setDrag(g.dy),
+
+      // On release, open if moved up (close if moved down)
+      onPanResponderRelease: (_, g) => moveSheet(g.dy < 0),
+    })
+  );
 
   return (
-    <View style={[styles.sheet, { height: sheetOpen ? '60%' : 100 }]}>
+    <View style={[styles.sheet, { height }]} {...pan.panHandlers}>
       {/* Pressable is a pressable wrapper that takes an onPress function.
         * onPress takes a function that it can call later, hence the () =>
         */}
-      <Pressable style={styles.sheetHeader} onPress={() => setSheetOpen(!sheetOpen)}>
+      <Pressable style={styles.sheetHeader} onPress={() => moveSheet(!sheetOpen)}>
         <Text style={styles.sheetTitle}>Family</Text>
       </Pressable>
 
       {/* React draws the right side of && only when the left side is true */}
-      {sheetOpen && <Text style={styles.sheetBody}>People and pins go here</Text>}
+      {height > CLOSED && <Text style={styles.sheetBody}>People and pins go here</Text>}
     </View>
   );
 }
