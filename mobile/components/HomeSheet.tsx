@@ -1,11 +1,20 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 
 export default function HomeSheet() {
   const [sheetOpen, setSheetOpen] = useState(false);
 
+  // PanResponder is React Native's drag detector
+  const pan = PanResponder.create({
+    // Respond when finger (g for gesture) moves 8 dp up or down
+    onMoveShouldSetPanResponderCapture: (_, g) => Math.abs(g.dy) > 8,
+
+    // On responde release, open if moved up (close if moved down)
+    onPanResponderRelease: (_, g) => setSheetOpen(g.dy < 0),
+  });
+
   return (
-    <View style={[styles.sheet, { height: sheetOpen ? '60%' : 100 }]}>
+    <View style={[styles.sheet, { height: sheetOpen ? '60%' : 100 }]} {...pan.panHandlers}>
       {/* Pressable is a pressable wrapper that takes an onPress function.
         * onPress takes a function that it can call later, hence the () =>
         */}
