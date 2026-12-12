@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Dimensions, LayoutAnimation, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
+import { BAR_HEIGHT } from './BubbleBar';
 
 // Heights
 const CLOSED = 100;
 const OPEN = Dimensions.get('window').height * 0.6;
 
-export default function HomeSheet() {
+export default function HomeSheet({ title }: { title: string }) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [drag, setDrag] = useState(0); // how far finger has moved
 
@@ -46,7 +47,7 @@ export default function HomeSheet() {
         * onPress takes a function that it can call later, hence the () =>
         */}
       <Pressable style={styles.sheetHeader} onPress={() => moveSheet(!sheetOpen)}>
-        <Text style={styles.sheetTitle}>Family</Text>
+        <Text style={styles.sheetTitle}>{title}</Text>
       </Pressable>
 
       {/* React draws the right side of && only when the left side is true */}
@@ -60,7 +61,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    bottom: 0,
+    bottom: BAR_HEIGHT,
     backgroundColor: '#fff',
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
