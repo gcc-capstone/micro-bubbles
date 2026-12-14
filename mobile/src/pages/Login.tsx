@@ -1,54 +1,118 @@
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { login } from "../services/auth";
 
-export default function Login() {
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-    const [message, setMessage] = useState("");
+type LoginProps = {
+  onSignedIn: (user: { id: string; name: string; email: string }) => void;
+  onRegister: () => void;
+};
 
-    async function handleSubmit(event: FormEvent) {
-        event.preventDefault();
+export default function Login({ onSignedIn, onRegister }: LoginProps) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
 
-        try {
-            const { error } = await login(email, password);
+  async function handleSubmit() {
+    setMessage("");
+    setLoading(true);
 
-            if (error) {
-                throw new Error(error.message);
-            }
-
-            setMessage("Successfully signed in!");
-        } catch (error) {
-            setMessage(
-                error instanceof Error
-                    ? error.message
-                    : "Login failed."
-            );
-        }
+    try {
+      const data = await login(email.trim(), password);
+      onSignedIn(data.user);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Sign in failed.");
+    } finally {
+      setLoading(false);
     }
+  }
 
-    return (
-        <form onSubmit={handleSubmit}>
-            <h1>Sign in to Bubbles</h1>
+  return (
+    <KeyboardAvoidingView
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      style={styles.screen}
+    >
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <View style={styles.card}>
+        <Text style={styles.brand}>bubbles.</Text>
+        <Text style={styles.title}>Welcome back</Text>
+        <Text style={styles.subtitle}>Sign in to continue to your Bubbles.</Text>
 
-            <input
-                type="email"
-                placeholder="Email"
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                required
-            />
+        <Text style={styles.label}>Email</Text>
+        <TextInput
+          autoCapitalize="none"
+          autoComplete="email"
+          keyboardType="email-address"
+          onChangeText={setEmail}
+          placeholder="you@example.com"
+          placeholderTextColor="#8b9693"
+          style={styles.input}
+          value={email}
+        />
 
-            <input
-                type="password"
-                placeholder="Password"
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-                required
-            />
+        <Text style={styles.label}>Password</Text>
+        <TextInput
+          autoCapitalize="none"
+          autoComplete="current-password"
+          onChangeText={setPassword}
+          onSubmitEditing={handleSubmit}
+          placeholder="Your password"
+          placeholderTextColor="#8b9693"
+          secureTextEntry
+          style={styles.input}
+          value={password}
+        />
 
-            <button type="submit">Sign in</button>
+        {!!message && <Text accessibilityRole="alert" style={styles.error}>{message}</Text>}
 
-            <p>{message}</p>
-        </form>
-    );
+        <Pressable
+          accessibilityRole="button"
+          disabled={loading || !email.trim() || !password}
+          onPress={handleSubmit}
+          style={({ pressed }) => [
+            styles.primaryButton,
+            (pressed || loading || !email.trim() || !password) && styles.disabledButton,
+          ]}
+        >
+          {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>Sign in</Text>}
+        </Pressable>
+
+        <View style={styles.footer}>
+          <Text style={styles.footerText}>New to Bubbles?</Text>
+          <Pressable accessibilityRole="button" onPress={onRegister}>
+            <Text style={styles.link}> Create an account</Text>
+          </Pressable>
+        </View>
+      </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
 }
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, justifyContent: "center", backgroundColor: "#f3f7f4", padding: 24 },
+  content: { flexGrow: 1, justifyContent: "center", paddingVertical: 24 },
+  card: { width: "100%", maxWidth: 440, alignSelf: "center", padding: 28, borderRadius: 24, backgroundColor: "#fff" },
+  brand: { marginBottom: 28, color: "#237b65", fontSize: 24, fontWeight: "800" },
+  title: { color: "#173b33", fontSize: 27, fontWeight: "700" },
+  subtitle: { marginTop: 8, marginBottom: 26, color: "#687772", fontSize: 15, lineHeight: 22 },
+  label: { marginBottom: 8, color: "#27453e", fontSize: 14, fontWeight: "600" },
+  input: { minHeight: 50, marginBottom: 18, paddingHorizontal: 14, borderWidth: 1, borderColor: "#d8e2dd", borderRadius: 12, color: "#19352e", fontSize: 16 },
+  error: { marginBottom: 14, color: "#b42318", fontSize: 14, lineHeight: 20 },
+  primaryButton: { minHeight: 52, alignItems: "center", justifyContent: "center", borderRadius: 13, backgroundColor: "#237b65" },
+  disabledButton: { opacity: 0.58 },
+  primaryText: { color: "#fff", fontSize: 16, fontWeight: "700" },
+  footer: { flexDirection: "row", justifyContent: "center", marginTop: 24 },
+  footerText: { color: "#687772", fontSize: 14 },
+  link: { color: "#237b65", fontSize: 14, fontWeight: "700" },
+});

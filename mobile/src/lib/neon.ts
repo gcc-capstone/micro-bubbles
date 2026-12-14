@@ -2,9 +2,9 @@ import { createClient } from "@neon/neon-js";
 
 export const neon = createClient({
     auth: {
-        url: import.meta.env.VITE_NEON_AUTH_URL
+        url: process.env.EXPO_PUBLIC_NEON_AUTH_URL!
     },
     dataApi: {
-        url: import.meta.env.VITE_NEON_DATA_API_URL
+        url: process.env.EXPO_PUBLIC_NEON_DATA_API_URL!
     }
 });
