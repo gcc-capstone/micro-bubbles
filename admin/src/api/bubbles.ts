@@ -7,8 +7,16 @@ export type CreateBubbleData = {
     color: string;
 };
 
+export type BubbleRow = {
+    id: string;
+    name: string;
+    details: string | null;
+    is_private: boolean;
+    color: string;
+};
+
 // POST: Create a Bubble
-export async function createBubble(bubbleData: CreateBubbleData) {
+export async function createBubble(bubbleData: CreateBubbleData): Promise<BubbleRow> {
     const neon = getNeonClient();
 
     const { data, error } = await neon
@@ -30,7 +38,7 @@ export async function createBubble(bubbleData: CreateBubbleData) {
 }
 
 // DELETE: Delete a Bubble
-export async function deleteBubble(bubbleId: string) {
+export async function deleteBubble(bubbleId: string): Promise<BubbleRow> {
     const neon = getNeonClient();
 
     const { data, error } = await neon
@@ -48,7 +56,7 @@ export async function deleteBubble(bubbleId: string) {
 }
 
 // GET: Retrieve all accessible Bubbles
-export async function getBubbles() {
+export async function getBubbles(): Promise<BubbleRow[]> {
     const neon = getNeonClient();
 
     const { data, error } = await neon
@@ -59,11 +67,11 @@ export async function getBubbles() {
         throw new Error(error.message);
     }
 
-    return data;
+    return data ?? [];
 }
 
 // GET: Retrieve a specific Bubble
-export async function getBubble(bubbleId: string) {
+export async function getBubble(bubbleId: string): Promise<BubbleRow> {
     const neon = getNeonClient();
 
     const { data, error } = await neon
@@ -76,6 +84,10 @@ export async function getBubble(bubbleId: string) {
         throw new Error(error.message);
     }
 
+    if (!data) {
+        throw new Error("Bubble not found");
+    }
+
     return data;
 }
 
@@ -83,17 +95,34 @@ export async function getBubble(bubbleId: string) {
 export async function updateBubble(
     bubbleId: string,
     bubbleData: Partial<CreateBubbleData>
-) {
+): Promise<BubbleRow> {
     const neon = getNeonClient();
+
+    const updates: Partial<Omit<BubbleRow, "id">> = {};
+
+    if (bubbleData.name !== undefined) {
+        updates.name = bubbleData.name;
+    }
+
+    if (bubbleData.details !== undefined) {
+        updates.details = bubbleData.details;
+    }
+
+    if (bubbleData.isPrivate !== undefined) {
+        updates.is_private = bubbleData.isPrivate;
+    }
+
+    if (bubbleData.color !== undefined) {
+        updates.color = bubbleData.color;
+    }
+
+    if (Object.keys(updates).length === 0) {
+        throw new Error("No Bubble updates provided");
+    }
 
     const { data, error } = await neon
         .from("bubbles")
-        .update({
-            name: bubbleData.name,
-            details: bubbleData.details,
-            is_private: bubbleData.isPrivate,
-            color: bubbleData.color,
-        })
+        .update(updates)
         .eq("id", bubbleId)
         .select()
         .single();

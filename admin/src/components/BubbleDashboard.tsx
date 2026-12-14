@@ -1,6 +1,5 @@
-// import { useEffect, useState } from "react";
-// import { getBubbles, deleteBubble } from "../api/bubbles";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { getBubbles, deleteBubble } from "../api/bubbles";
 import { User } from "../models/User";
 import { Bubble } from "../models/Bubble";
 import { QRCodeSVG } from "qrcode.react";
@@ -29,6 +28,7 @@ type BubbleRecord = {
     name: string;
     details: string | null;
     isPrivate: boolean;
+    color: string;
 };
 
 type BubbleDashboardProps = {
@@ -63,7 +63,13 @@ function BubbleDashboard({refreshKey}: BubbleDashboardProps) {
                 const data = await getBubbles();
 
                 if (!cancelled) {
-                    setBubbles(data);
+                    setBubbles(data.map((bubble) => ({
+                        bubbleId: bubble.id,
+                        name: bubble.name,
+                        details: bubble.details,
+                        isPrivate: bubble.is_private,
+                        color: bubble.color,
+                    })));
                 }
             } catch (error) {
                 if (!cancelled) {
@@ -84,7 +90,7 @@ function BubbleDashboard({refreshKey}: BubbleDashboardProps) {
         };
     }, [refreshKey]);
 
-    function handleDeleteBubble(bubbleId: string) {
+    async function handleDeleteBubble(bubbleId: string) {
         const confirmed = window.confirm(
             "Are you sure you want to delete this Bubble?"
         );
