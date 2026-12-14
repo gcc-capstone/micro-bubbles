@@ -24,27 +24,6 @@ const demoUsers: User[] = [
     ),
 ];
 
-const demoBubbles: BubbleRecord[] = [
-    {
-        bubbleId: "bubble1",
-        name: "Family",
-        details: "A private space for family.",
-        isPrivate: true,
-    },
-    {
-        bubbleId: "bubble2",
-        name: "University Friends",
-        details: "A place to stay connected with friends.",
-        isPrivate: false,
-    },
-    {
-        bubbleId: "bubble3",
-        name: "Weekend Plans",
-        details: "Planning activities and outings.",
-        isPrivate: false,
-    },
-];
-
 type BubbleRecord = {
     bubbleId: string;
     name: string;
@@ -52,8 +31,14 @@ type BubbleRecord = {
     isPrivate: boolean;
 };
 
-function BubbleDashboard() {
-    const [bubbles, setBubbles] = useState<BubbleRecord[]>(demoBubbles);
+type BubbleDashboardProps = {
+    refreshKey: number;
+};
+
+function BubbleDashboard({refreshKey}: BubbleDashboardProps) {
+    const [bubbles, setBubbles] = useState<BubbleRecord[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+
     const [sortBy, setSortBy] = useState("name");
     const [errorMessage, setErrorMessage] = useState("");
     const [showQR, setShowQR] = useState<BubbleRecord | null>(null);
@@ -67,41 +52,37 @@ function BubbleDashboard() {
         Record<string, User[]>
     >({});
 
-    // Uncomment when we stop using dummy bubbles/users
-    // useEffect(() => {
-    //     loadBubbles();
-    // }, []);
+    useEffect(() => {
+        let cancelled = false;
 
-    // async function loadBubbles() {
-    //     try {
-    //         const data = await getBubbles();
-    //         setBubbles(data);
-    //     } catch (error) {
-    //         setErrorMessage("Could not load Bubbles.");
-    //         console.error(error);
-    //     }
-    // }
+        async function loadBubbles() {
+            setIsLoading(true);
+            setErrorMessage("");
 
-    // async function handleDeleteBubble(bubbleId: string) {
-    //     const confirmed = window.confirm(
-    //         "Are you sure you want to delete this Bubble?"
-    //     );
+            try {
+                const data = await getBubbles();
 
-    //     if (!confirmed) return;
+                if (!cancelled) {
+                    setBubbles(data);
+                }
+            } catch (error) {
+                if (!cancelled) {
+                    setErrorMessage("Could not load Bubbles.");
+                    console.error(error);
+                }
+            } finally {
+                if (!cancelled) {
+                    setIsLoading(false);
+                }
+            }
+        }
 
-    //     try {
-    //         await deleteBubble(bubbleId);
+        loadBubbles();
 
-    //         setBubbles((currentBubbles) =>
-    //             currentBubbles.filter(
-    //                 (bubble) => bubble.bubbleId !== bubbleId
-    //             )
-    //         );
-    //     } catch (error) {
-    //         setErrorMessage("Could not delete Bubble.");
-    //         console.error(error);
-    //     }
-    // }
+        return () => {
+            cancelled = true;
+        };
+    }, [refreshKey]);
 
     function handleDeleteBubble(bubbleId: string) {
         const confirmed = window.confirm(
@@ -110,11 +91,20 @@ function BubbleDashboard() {
 
         if (!confirmed) return;
 
-        setBubbles((currentBubbles) =>
-            currentBubbles.filter(
-                (bubble) => bubble.bubbleId !== bubbleId
-            )
-        );
+        setErrorMessage("");
+
+        try {
+            await deleteBubble(bubbleId);
+
+            setBubbles((currentBubbles) =>
+                currentBubbles.filter(
+                    (bubble) => bubble.bubbleId !== bubbleId
+                )
+            );
+        } catch (error) {
+            setErrorMessage("Could not delete Bubble.");
+            console.error(error);
+        }
     }
 
     // Add a member to a Bubble
@@ -214,7 +204,11 @@ function BubbleDashboard() {
 
             {errorMessage && <p>{errorMessage}</p>}
 
-            <p>{bubbles.length} Bubbles</p>
+            {isLoading ? (
+                <p>Loading Bubbles...</p>
+            ) : (
+                <p>{bubbles.length} Bubbles</p>
+            )}
 
             <div className="bubble-list">
                 {sortedBubbles.map((bubble) => (

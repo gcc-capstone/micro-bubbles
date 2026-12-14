@@ -3,7 +3,6 @@ import "./App.css";
 // import { createBubble, deleteBubble } from "./api/bubbles";
 import { createBubble } from "./api/bubbles";
 import BubbleDashboard from "./components/BubbleDashboard";
-import { User } from "./models/User";
 
 const bubbleColors = [
   "#3E8ED0", // Blue
@@ -14,22 +13,15 @@ const bubbleColors = [
   "#D9638A", // Pink
 ];
 
-// Placeholder for logged in user that creates the bubbles (admin or regular user)
-const currentUser = new User(
-    "user1",
-    "Maya",
-    "Chen",
-    "mayac",
-    "maya@email.com",
-    "555-0101"
-);
-
 function App() {
   const [bubbleName, setBubbleName] = useState("");
-  const [selectedColor, setSelectedColor] = useState(bubbleColors[0]);
+  const [selectedColor, setSelectedColor] = useState(bubbleColors[0]); // Default color = blue
   const [createdBubble, setCreatedBubble] = useState("");
   const [bubbleDetails, setBubbleDetails] = useState("");
   const [isPrivate, setIsPrivate] = useState(false);
+
+  const [isCreating, setIsCreating] = useState(false); // Whether a request is processing
+  const [refreshKey, setRefreshKey] = useState(0); // Triggers the db to refresh
 
   async function handleCreateBubble(
     event: React.SubmitEvent<HTMLFormElement>
@@ -38,7 +30,10 @@ function App() {
 
     const trimmedName = bubbleName.trim();
 
-    if (!trimmedName) return;
+    if (!trimmedName || isCreating) return; 
+
+    setIsCreating(true);
+    setCreatedBubble("");
 
     try {
       const result = await createBubble({
@@ -49,12 +44,21 @@ function App() {
     });
 
       setCreatedBubble(result.name);
+
+      // Reset form after successful creation
       setBubbleName("");
       setBubbleDetails("");
       setIsPrivate(false);
+      setSelectedColor(bubbleColors[0])
+
+      // Refresh dashboard
+      setRefreshKey(previous => previous + 1);
+      
     } catch (error) {
       console.error("Error creating Bubble:", error);
       alert("Could not create Bubble. Please try again.");
+    } finally {
+      setIsCreating(false);
     }
   }
 
@@ -144,8 +148,14 @@ function App() {
                 </label>
               </div>
 
-              <button className="create-button" type="submit">
-                Create Bubble
+              {/* This prevents users from submitting the form repeatedly while waiting for the database. */}
+              <button
+                  className="create-button"
+                  type="submit"
+                  // Can't use the button if a request is currently processing or there is not a name
+                  disabled={isCreating || !bubbleName.trim()}
+              >
+                  {isCreating ? "Creating Bubble..." : "Create Bubble"}
               </button>
             </form>
           </div>
@@ -180,13 +190,10 @@ function App() {
           <div className="success-message">
             <h3>Bubble created successfully!</h3>
             <p>{createdBubble}</p>
-            <small>
-              This is a local preview only. Database connection coming next.
-            </small>
           </div>
         )}
 
-        <BubbleDashboard />
+        <BubbleDashboard refreshKey={refreshKey}/>
       </main>
 
       <footer>Bubbles Admin Portal</footer>
