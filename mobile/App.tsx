@@ -26,7 +26,7 @@ export default function App() {
   return (
     <View style={styles.container}>
       <HomeMap />
-      <HomeSheet title={selected?.name ?? ''} />
+      <HomeSheet bubble={selected} />
       <BubbleBar bubbles={bubbles} selectedId={selectedId} onSelect={setSelectedId} />
 
       {/* Auto-set light/dark mode of your phone's status bar */}

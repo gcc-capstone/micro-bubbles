@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import { Dimensions, LayoutAnimation, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 import { BAR_HEIGHT } from './BubbleBar';
+import { Bubble } from '../data/bubbles';
 
 // Heights
 const CLOSED = 100;
 const OPEN = Dimensions.get('window').height * 0.6;
 
-export default function HomeSheet({ title }: { title: string }) {
+// { bubble }: take the bubble property out of the object that comes in, and make it a variable called "bubble"
+// { bubble?: Bubble }: props object has a property bubble of type Bubble
+export default function HomeSheet({ bubble }: { bubble?: Bubble }) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [drag, setDrag] = useState(0); // how far finger has moved
 
@@ -47,11 +50,22 @@ export default function HomeSheet({ title }: { title: string }) {
         * onPress takes a function that it can call later, hence the () =>
         */}
       <Pressable style={styles.sheetHeader} onPress={() => moveSheet(!sheetOpen)}>
-        <Text style={styles.sheetTitle}>{title}</Text>
+        <Text style={styles.sheetTitle}>{bubble?.name ?? ''}</Text>
       </Pressable>
 
-      {/* React draws the right side of && only when the left side is true */}
-      {height > CLOSED && <Text style={styles.sheetBody}>People and pins go here</Text>}
+      {/* Only draw the list when the sheet is pulled up */}
+      {height > CLOSED && bubble && (
+        <View style={styles.sheetBody}>
+          {bubble.members.length === 0 && <Text style={styles.muted}>No members yet</Text>}
+
+          {bubble.members.map((m) => (
+            <View key={m.userId} style={styles.member}>
+              <Text style={styles.memberName}>{m.firstName} {m.lastName}</Text>
+              <Text style={styles.muted}>{m.location ?? 'Location off'}</Text>
+            </View>
+          ))}
+        </View>
+      )}
     </View>
   );
 }
@@ -69,4 +83,7 @@ const styles = StyleSheet.create({
   sheetHeader: { padding: 20 },
   sheetTitle: { fontSize: 18, fontWeight: 'bold' },
   sheetBody: { paddingHorizontal: 20 },
+  member: { paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#ddd' },
+  memberName: { fontSize: 16 },
+  muted: { color: '#888', marginTop: 2 },
 });
