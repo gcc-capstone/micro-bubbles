@@ -1,50 +1,106 @@
 const API_URL = import.meta.env.VITE_API_BASE_URL;
-import { neon } from "../lib/neon";
+import { getNeonClient } from "../lib/neon";
 
-// POST: Create a Bubble
-export async function createBubble(bubbleData: {
+export type CreateBubbleData = {
     name: string;
     details: string | null;
     isPrivate: boolean;
-    ownerId: string;
     color: string;
-}) {
-    const response = await fetch(`${API_URL}/api/bubbles`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-        },
-        body: JSON.stringify(bubbleData),
-    });
+};
 
-    if (!response.ok) {
-        throw new Error("Failed to create Bubble");
+// POST: Create a Bubble
+export async function createBubble(bubbleData: CreateBubbleData) {
+    const neon = getNeonClient();
+
+    const { data, error } = await neon
+        .from("bubbles")
+        .insert({
+            name: bubbleData.name,
+            details: bubbleData.details,
+            is_private: bubbleData.isPrivate,
+            color: bubbleData.color,
+        })
+        .select()
+        .single();
+
+    if (error) {
+        throw new Error(error.message);
     }
 
-    return response.json();
+    return data;
 }
 
 // DELETE: Delete a Bubble
 export async function deleteBubble(bubbleId: string) {
-    const response = await fetch(`${API_URL}/api/bubbles/${bubbleId}`, {
-        method: "DELETE",
-    });
+    const neon = getNeonClient();
 
-    if (!response.ok) {
-        throw new Error("Failed to delete Bubble");
+    const { data, error } = await neon
+        .from("bubbles")
+        .delete()
+        .eq("id", bubbleId)
+        .select()
+        .single();
+
+    if (error) {
+        throw new Error(error.message);
     }
 
-    return response.json();
+    return data;
 }
 
-// GET: Retrieve all Bubbles
+// GET: Retrieve all accessible Bubbles
 export async function getBubbles() {
+    const neon = getNeonClient();
+
     const { data, error } = await neon
         .from("bubbles")
         .select("*");
 
     if (error) {
-        throw error;
+        throw new Error(error.message);
+    }
+
+    return data;
+}
+
+// GET: Retrieve a specific Bubble
+export async function getBubble(bubbleId: string) {
+    const neon = getNeonClient();
+
+    const { data, error } = await neon
+        .from("bubbles")
+        .select("*")
+        .eq("id", bubbleId)
+        .single();
+
+    if (error) {
+        throw new Error(error.message);
+    }
+
+    return data;
+}
+
+// PATCH: Update a Bubble
+export async function updateBubble(
+    bubbleId: string,
+    bubbleData: Partial<CreateBubbleData>
+) {
+    const neon = getNeonClient();
+
+    const { data, error } = await neon
+        .from("bubbles")
+        .update({
+            name: bubbleData.name,
+            details: bubbleData.details,
+            is_private: bubbleData.isPrivate,
+            color: bubbleData.color,
+        })
+        .eq("id", bubbleId)
+        .select()
+        .single();
+
+    if (error) {
+        throw new Error(error.message);
     }
 
     return data;

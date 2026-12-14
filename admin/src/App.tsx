@@ -41,12 +41,10 @@ function App() {
     if (!trimmedName) return;
 
     try {
-      const result =await createBubble({
+      const result = await createBubble({
         name: trimmedName,
         details: bubbleDetails.trim() || null,
         isPrivate,
-        ownerId: currentUser.userId, 
-        // user that is currently logged in
         color: selectedColor,
     });
 
