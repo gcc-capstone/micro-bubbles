@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View } from 'react-native';
-import HomeMap from './components/HomeMap';
-import HomeSheet from './components/HomeSheet';
-import BubbleBar from './components/BubbleBar';
-import { Bubble, getBubbles } from './data/bubbles';
+import HomeMap from '../../components/HomeMap';
+import HomeSheet from '../../components/HomeSheet';
+import BubbleBar from '../../components/BubbleBar';
+import { Bubble, getBubbles } from '../../data/bubbles';
 
-export default function App() {
+export default function Home() {
   const [bubbles, setBubbles] = useState<Bubble[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
