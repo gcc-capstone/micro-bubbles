@@ -1,4 +1,5 @@
 const API_URL = import.meta.env.VITE_API_BASE_URL;
+import { neon } from "../lib/neon";
 
 // POST: Create a Bubble
 export async function createBubble(bubbleData: {
@@ -6,6 +7,7 @@ export async function createBubble(bubbleData: {
     details: string | null;
     isPrivate: boolean;
     ownerId: string;
+    color: string;
 }) {
     const response = await fetch(`${API_URL}/api/bubbles`, {
         method: "POST",
@@ -37,11 +39,13 @@ export async function deleteBubble(bubbleId: string) {
 
 // GET: Retrieve all Bubbles
 export async function getBubbles() {
-    const response = await fetch(`${API_URL}/api/bubbles`);
+    const { data, error } = await neon
+        .from("bubbles")
+        .select("*");
 
-    if (!response.ok) {
-        throw new Error("Failed to retrieve Bubbles");
+    if (error) {
+        throw error;
     }
 
-    return response.json();
+    return data;
 }

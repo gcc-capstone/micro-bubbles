@@ -47,6 +47,7 @@ function App() {
         isPrivate,
         ownerId: currentUser.userId, 
         // user that is currently logged in
+        color: selectedColor,
     });
 
       setCreatedBubble(result.name);
