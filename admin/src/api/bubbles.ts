@@ -34,6 +34,10 @@ export async function createBubble(bubbleData: CreateBubbleData): Promise<Bubble
         throw new Error(error.message);
     }
 
+    if (!data) {
+        throw new Error("Could not create Bubble");
+    }
+
     return data;
 }
 
@@ -50,6 +54,10 @@ export async function deleteBubble(bubbleId: string): Promise<BubbleRow> {
 
     if (error) {
         throw new Error(error.message);
+    }
+
+    if (!data) {
+        throw new Error("Could not delete Bubble");
     }
 
     return data;
@@ -129,6 +137,10 @@ export async function updateBubble(
 
     if (error) {
         throw new Error(error.message);
+    }
+
+    if (!data) {
+        throw new Error("Could not update Bubble");
     }
 
     return data;
