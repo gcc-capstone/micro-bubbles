@@ -1,13 +1,17 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet } from 'react-native';
+import MapView from 'react-native-maps';
+
+const GROVE_CITY_COLLEGE = {
+  latitude: 41.1556,
+  longitude: -80.0789,
+  latitudeDelta: 0.012,
+  longitudeDelta: 0.012,
+};
 
 export default function HomeMap() {
-  return (
-    <View style={styles.map}>
-      <Text>Map goes here</Text>
-    </View>
-  );
+  return <MapView style={styles.map} initialRegion={GROVE_CITY_COLLEGE} />;
 }
 
 const styles = StyleSheet.create({
-  map: { flex: 1, backgroundColor: '#d5e8d4', alignItems: 'center', justifyContent: 'center' },
+  map: { flex: 1 },
 });
