@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Dimensions, LayoutAnimation, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 import { BAR_HEIGHT } from './BubbleBar';
+import JoinQR from './JoinQR';
 import { Bubble } from '../data/bubbles';
 
 // Heights
@@ -12,6 +13,7 @@ const OPEN = Dimensions.get('window').height * 0.6;
 export default function HomeSheet({ bubble }: { bubble?: Bubble }) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [drag, setDrag] = useState(0); // how far finger has moved
+  const [showQR, setShowQR] = useState(false);
 
   // Start from open or closed height, then follow finger
   const startHeight = sheetOpen ? OPEN : CLOSED;
@@ -56,6 +58,10 @@ export default function HomeSheet({ bubble }: { bubble?: Bubble }) {
       {/* Only draw the list when the sheet is pulled up */}
       {height > CLOSED && bubble && (
         <View style={styles.sheetBody}>
+          <Pressable onPress={() => setShowQR(true)} accessibilityRole="button">
+            <Text>Invite with QR code</Text>
+          </Pressable>
+
           {bubble.members.length === 0 && <Text style={styles.muted}>No members yet</Text>}
 
           {bubble.members.map((m) => (
@@ -66,6 +72,9 @@ export default function HomeSheet({ bubble }: { bubble?: Bubble }) {
           ))}
         </View>
       )}
+
+      {showQR && bubble && <JoinQR bubble={bubble} onClose={() => setShowQR(false)} />}
+
     </View>
   );
 }
@@ -81,9 +90,19 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 20,
   },
   sheetHeader: { padding: 20 },
-  sheetTitle: { fontSize: 18, fontWeight: 'bold' },
+  sheetTitle: { 
+    fontSize: 18, 
+    fontWeight: 'bold' 
+  },
   sheetBody: { paddingHorizontal: 20 },
-  member: { paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#ddd' },
+  member: { 
+    paddingVertical: 10, 
+    borderBottomWidth: StyleSheet.hairlineWidth, 
+    borderBottomColor: '#ddd' 
+  },
   memberName: { fontSize: 16 },
-  muted: { color: '#888', marginTop: 2 },
+  muted: { 
+    color: '#888', 
+    marginTop: 2 
+  },
 });
