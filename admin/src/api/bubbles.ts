@@ -16,28 +16,14 @@ export type BubbleRow = { // information the db returns
     color: string;
 };
 
-// POST: Create a Bubble
-export async function createBubble(bubbleData: CreateBubbleData): Promise<BubbleRow> {
-    const { data, error } = await neon
-        .from("bubbles")
-        .insert({
-            name: bubbleData.name,
-            details: bubbleData.details,
-            is_private: bubbleData.isPrivate,
-            color: bubbleData.color,
-        })
-        .select()
-        .single();
-
-    if (error) {
-        throw new Error(error.message);
-    }
-
-    if (!data) {
-        throw new Error("Could not create Bubble");
-    }
-
-    return data;
+export async function createBubble(input: CreateBubbleData): Promise<void> {
+    const { error } = await neon.rpc("create_owned_bubble", {
+        p_name: input.name,
+        p_details: input.details,
+        p_private: input.isPrivate,
+        p_color: input.color,
+    });
+    if (error) throw new Error(error.message);
 }
 
 // DELETE: Delete a Bubble
@@ -60,11 +46,11 @@ export async function deleteBubble(bubbleId: string): Promise<BubbleRow> {
     return data;
 }
 
-// GET: Retrieve all accessible Bubbles
-export async function getBubbles(): Promise<BubbleRow[]> {
+export async function getBubbles(ownerId: string): Promise<BubbleRow[]> {
     const { data, error } = await neon
         .from("bubbles")
-        .select("*");
+        .select("*")
+        .eq("owner_id", ownerId);
 
     if (error) {
         throw new Error(error.message);

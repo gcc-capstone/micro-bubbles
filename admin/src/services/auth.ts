@@ -109,5 +109,6 @@ export async function completeUserProfile(profile: UserProfileInput) {
 }
 
 export async function logout() {
-  await neon.auth.signOut();
+  const { error } = await neon.auth.signOut();
+  if (error) throw new Error(error.message || "Could not sign out.");
 }

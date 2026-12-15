@@ -59,6 +59,9 @@
 }
 
 .modal {
+    max-height: 90dvh;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
     background: white;
     color: #222;
     padding: 2rem;
@@ -86,7 +89,8 @@
     margin: 1.25rem 0;
 }
 
-.modal input {
+.modal input,
+.modal select {
     padding: 0.75rem;
     border: 1px solid #ddd;
     border-radius: 0.5rem;
@@ -699,6 +703,7 @@
 }
 
 .dashboard-controls {
+    flex-wrap: wrap;
     display: flex;
     align-items: center;
     gap: 1rem;
@@ -720,6 +725,7 @@
 }
 
 .bubble-row {
+    overflow-wrap: anywhere;
     display: flex;
     justify-content: space-between;
     align-items: center;

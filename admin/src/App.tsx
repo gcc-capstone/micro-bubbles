@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import "./App.css";
-import { createBubble } from "./api/bubbles";
+import { createBubble, updateBubble, type BubbleRow } from "./api/bubbles";
 import BubbleDashboard from "./components/BubbleDashboard";
 import AdminAuth from "./components/AdminAuth";
 import {
@@ -25,7 +25,9 @@ function App() {
   const [checkingSession, setCheckingSession] = useState(true);
   const [bubbleName, setBubbleName] = useState("");
   const [selectedColor, setSelectedColor] = useState(bubbleColors[0]); // Default color = blue
-  const [createdBubble, setCreatedBubble] = useState("");
+  const [editing, setEditing] = useState<BubbleRow | null>(null);
+  const [notice, setNotice] = useState("");
+  const [failure, setFailure] = useState("");
   const [bubbleDetails, setBubbleDetails] = useState("");
   const [isPrivate, setIsPrivate] = useState(true);
 
@@ -71,45 +73,34 @@ function App() {
     );
   }
 
-  async function handleCreateBubble(
-    event: React.SubmitEvent<HTMLFormElement>
-  ) {
+  function loadForm(bubble: BubbleRow | null) {
+    setEditing(bubble);
+    setBubbleName(bubble?.name ?? "");
+    setBubbleDetails(bubble?.details ?? "");
+    setSelectedColor(bubble?.color ?? bubbleColors[0]);
+    setIsPrivate(bubble?.is_private ?? true);
+    setNotice("");
+    setFailure("");
+  }
 
+  async function handleSave(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-
-    if (!currentUser) return;
-
-    const trimmedName = bubbleName.trim();
-
-    if (!trimmedName || isCreating) return; 
-
+    const name = bubbleName.trim();
+    if (!currentUser || !name || isCreating) return;
     setIsCreating(true);
-    setCreatedBubble("");
-
+    setNotice("");
+    setFailure("");
     try {
-      const result = await createBubble({
-        name: trimmedName,
-        details: bubbleDetails.trim() || null,
-        isPrivate,
-        color: selectedColor,
-    });
-
-      setCreatedBubble(result.name);
-
-      // Reset form after successful creation
-      setBubbleName("");
-      setBubbleDetails("");
-      setIsPrivate(true);
-      setSelectedColor(bubbleColors[0])
-
-      // Refresh dashboard
+      const input = { name, details: bubbleDetails.trim() || null, isPrivate, color: selectedColor };
+      if (editing) await updateBubble(editing.bubble_id, input);
+      else await createBubble(input);
+      loadForm(null);
+      setNotice(name + (editing ? " updated." : " created."));
       setRefreshKey(previous => previous + 1);
-      
     } catch (error) {
-      console.error("Error creating Bubble:", error);
-      alert("Could not create Bubble. Please try again.");
+      setFailure(error instanceof Error ? error.message : "Could not save Bubble.");
     } finally {
-      setIsCreating(false); // prevent a failed request leaving this set to true
+      setIsCreating(false);
     }
   }
 
@@ -125,7 +116,13 @@ function App() {
           <button
             className="sign-out-button"
             onClick={async () => {
-              await logout();
+              try {
+                await logout();
+              } catch {
+                window.alert("Could not sign out. Please try again.");
+                return;
+              }
+              loadForm(null);
               setCurrentUser(null);
               setSetupUser(null);
             }}
@@ -139,7 +136,7 @@ function App() {
       <main className="admin-content">
         <section className="welcome-section">
           <p className="eyebrow">ADMIN DASHBOARD</p>
-          <h2>Create a Bubble</h2>
+          <h2>{editing ? "Edit Bubble" : "Create a Bubble"}</h2>
           <p>
             Set up a new Bubble for users to join through their mobile app with the QR code.
           </p>
@@ -147,12 +144,12 @@ function App() {
 
         <section className="create-card">
           <div className="form-section">
-            <h3>New Bubble</h3>
+            <h3>{editing?.name ?? "New Bubble"}</h3>
             <p className="card-description">
-              Customize your Bubble before creating it.
+              Choose a name, color and privacy setting.
             </p>
 
-            <form onSubmit={handleCreateBubble}>
+            <form onSubmit={handleSave}>
               <label htmlFor="bubbleName">Bubble name</label>
               <input
                 id="bubbleName"
@@ -199,7 +196,7 @@ function App() {
               <div className="privacy-setting">
                 <div className="privacy-description">
                   <label htmlFor="bubble-private">Private Bubble</label>
-                  <p>Only invited members can join this Bubble.</p>
+                  <p>Members need an invitation, a shared QR code, or an owner to add them.</p>
                 </div>
 
                 <label className="toggle">
@@ -213,15 +210,15 @@ function App() {
                 </label>
               </div>
 
-              {/* This prevents users from submitting the form repeatedly while waiting for the database. */}
-              <button
-                  className="create-button"
-                  type="submit"
-                  // Can't use the button if a request is currently processing or there is not a name
-                  disabled={isCreating || !bubbleName.trim()}
-              >
-                  {isCreating ? "Creating Bubble..." : "Create Bubble"}
+              {failure && <p className="auth-message" role="alert">{failure}</p>}
+              <button className="create-button" type="submit" disabled={isCreating || !bubbleName.trim()}>
+                {isCreating ? "Saving…" : editing ? "Save changes" : "Create Bubble"}
               </button>
+              {editing && (
+                <button className="auth-link" type="button" disabled={isCreating} onClick={() => loadForm(null)}>
+                  Cancel edit
+                </button>
+              )}
             </form>
           </div>
 
@@ -251,14 +248,19 @@ function App() {
           </div>
         </section>
 
-        {createdBubble && (
-          <div className="success-message">
-            <h3>Bubble created successfully!</h3>
-            <p>{createdBubble}</p>
-          </div>
-        )}
-
-        <BubbleDashboard refreshKey={refreshKey}/>
+        {notice && <p className="auth-success" role="status">{notice}</p>}
+        <BubbleDashboard
+          refreshKey={refreshKey}
+          ownerId={currentUser.id}
+          onEdit={(bubble) => {
+            if (isCreating) return;
+            loadForm(bubble);
+            document.getElementById("bubbleName")?.focus();
+          }}
+          onDeleted={(id) => {
+            if (editing?.bubble_id === id) loadForm(null);
+          }}
+        />
       </main>
 
       <footer>Bubbles Admin Portal</footer>
