@@ -103,6 +103,31 @@
     text-align: center;
 }
 
+.qr-modal .auth-link {
+    display: block;
+    margin: 1rem auto 0;
+}
+
+.qr-container svg {
+    max-width: 100%;
+    height: auto;
+}
+
+@media print {
+    body:has(.qr-modal) :is(.admin-header, .welcome-section, .create-card, .admin-content > p,
+        .bubble-dashboard > :not(.modal-overlay), footer, button) {
+        display: none;
+    }
+
+    .modal-overlay {
+        background: white;
+    }
+    .modal.qr-modal {
+        max-height: none;
+        overflow: visible;
+    }
+}
+
 .qr-container {
     display: flex;
     justify-content: center;

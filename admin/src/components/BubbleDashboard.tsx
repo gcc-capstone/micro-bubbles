@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getBubbles, deleteBubble, type BubbleRow } from "../api/bubbles";
 import BubbleMembers from "./BubbleMembers";
+import BubbleQR from "./BubbleQR";
 
 type Props = {
   ownerId: string;
@@ -15,6 +16,7 @@ export default function BubbleDashboard({ ownerId, refreshKey, onEdit, onDeleted
   const [sortBy, setSortBy] = useState("name");
   const [error, setError] = useState("");
   const [selected, setSelected] = useState<BubbleRow | null>(null);
+  const [qr, setQr] = useState<BubbleRow | null>(null);
   const [revision, setRevision] = useState(0);
 
   useEffect(() => {
@@ -70,6 +72,7 @@ export default function BubbleDashboard({ ownerId, refreshKey, onEdit, onDeleted
               <div className="bubble-actions">
                 <button onClick={() => onEdit(bubble)}>Edit</button>
                 <button onClick={() => setSelected(bubble)}>Manage members</button>
+                <button onClick={() => setQr(bubble)}>Show QR code</button>
                 <button onClick={() => remove(bubble)}>Delete</button>
               </div>
             </div>
@@ -77,6 +80,7 @@ export default function BubbleDashboard({ ownerId, refreshKey, onEdit, onDeleted
         ))}
       </div>
       {selected && <BubbleMembers bubble={selected} close={() => setSelected(null)} />}
+      {qr && <BubbleQR bubble={qr} close={() => setQr(null)} />}
     </section>
   );
 }

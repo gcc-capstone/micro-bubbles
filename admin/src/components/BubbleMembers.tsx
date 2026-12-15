@@ -80,7 +80,8 @@ export default function BubbleMembers({ bubble, close }: { bubble: BubbleRow; cl
             </div>
             {entry.user_id === bubble.owner_id && !entry.pending ? <span>Owner</span> : (
               <button className="auth-link" disabled={busy} onClick={() => {
-                if (!window.confirm((entry.pending ? "Cancel invitation for " : "Remove ") + entry.email + "?")) return;
+                if (!window.confirm(entry.pending ? "Cancel invitation for " + entry.email + "?"
+                  : "Remove " + entry.email + "? The current QR code will also stop working.")) return;
                 void change(() => removeBubbleMember(bubble.bubble_id, entry),
                   entry.pending ? "Invitation canceled." : "Member removed.");
               }}>{entry.pending ? "Cancel" : "Remove"}</button>
