@@ -1,57 +1,42 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Bubble } from '../data/bubbles';
-
-export const BAR_HEIGHT = 84; // HomeSheet sits on top of this
-const SIZE = 44; // bubble diameter, same as prototype's RS
-// Same palette as ui-prototype/theme.ts bubbleColors
-const COLORS = ['#3E8ED0', '#2F9AA6', '#3E9E70', '#8C6BC8', '#D9822F', '#D9638A'];
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import type { Bubble } from "../data/bubbles";
 
 type Props = {
   bubbles: Bubble[];
-  selectedId: string | null;
-  onSelect: (id: string) => void; // App decides what selecting means
+  selectedId: string;
+  onSelect: (id: string) => void;
 };
 
 export default function BubbleBar({ bubbles, selectedId, onSelect }: Props) {
   return (
-    <View style={styles.bar}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-        {bubbles.map((b, i) => {
-          const color = COLORS[i % COLORS.length];
-          const selected = b.bubbleId === selectedId;
-          return (
-            <Pressable
-              key={b.bubbleId}
-              style={styles.item}
-              onPress={() => onSelect(b.bubbleId)}
-              accessibilityRole="button"
-              accessibilityState={{ selected }}
-            >
-              {/* '22' for opacity */}
-              <View style={[styles.bubble, { borderColor: color, backgroundColor: color + '22' }, selected && styles.bubbleSelected]} />
-              <Text numberOfLines={1} style={[styles.label, selected && { color, fontWeight: 'bold' }]}>
-                {b.name}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
-    </View>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.bar}>
+      {bubbles.map(bubble => {
+        const selected = bubble.bubble_id === selectedId;
+        const color = bubble.color;
+        return (
+          <Pressable key={bubble.bubble_id} style={styles.item}
+            onPress={() => onSelect(bubble.bubble_id)} accessibilityRole="button"
+            accessibilityState={{ selected }} accessibilityLabel={bubble.name}>
+            <View style={[styles.ring, selected && styles.selected]}>
+              <View style={[styles.bubble, { borderColor: color, backgroundColor: color + "38" }]}>
+                <Text style={styles.initial}>{Array.from(bubble.name)[0]}</Text>
+              </View>
+            </View>
+            <Text style={[styles.label, selected && styles.active]} numberOfLines={2}>{bubble.name}</Text>
+          </Pressable>
+        );
+      })}
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  bar: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: BAR_HEIGHT,
-    backgroundColor: '#fff',
-    justifyContent: 'center',
-  },
-  item: { width: 72, alignItems: 'center' },
-  bubble: { width: SIZE, height: SIZE, borderRadius: SIZE / 2, borderWidth: 1.5 },
-  bubbleSelected: { borderWidth: 3 },
-  label: { marginTop: 4, fontSize: 12 },
+  bar: { gap: 8, paddingVertical: 8 },
+  item: { width: 86, alignItems: "center", gap: 6 },
+  ring: { padding: 3, borderRadius: 40, borderWidth: 2, borderColor: "transparent" },
+  selected: { borderColor: "#237b65" },
+  bubble: { width: 54, height: 54, borderRadius: 27, borderWidth: 2, alignItems: "center", justifyContent: "center" },
+  initial: { fontSize: 21, fontWeight: "700", color: "#173b33" },
+  label: { textAlign: "center", color: "#526861", fontSize: 13 },
+  active: { fontWeight: "700", color: "#173b33" },
 });

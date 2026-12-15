@@ -93,7 +93,8 @@ export async function login(
 }
 
 export async function logout() {
-    return await neon.auth.signOut();
+    const { error } = await neon.auth.signOut();
+    if (error) throw new Error(error.message ?? "Could not sign out.");
 }
 
 export async function getCurrentUser() {
