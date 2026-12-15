@@ -22,7 +22,7 @@ const bubbleColors = [
 
 function App() {
   const [currentUser, setCurrentUser] = useState<AuthenticatedUser | null>(null);
-  const [profileSetupUser, setProfileSetupUser] = useState<AuthenticatedUser | null>(null);
+  const [setupUser, setSetupUser] = useState<AuthenticatedUser | null>(null);
   const [checkingSession, setCheckingSession] = useState(true);
   const [bubbleName, setBubbleName] = useState("");
   const [selectedColor, setSelectedColor] = useState(bubbleColors[0]);
@@ -36,15 +36,10 @@ function App() {
     getCurrentUser()
       .then(async (user) => {
         if (!active || !user) return;
-        try {
-          const profile = await getCurrentUserProfile();
-          if (active) {
-            if (profile) setCurrentUser(user);
-            else setProfileSetupUser(user);
-          }
-        } catch {
-          if (active) setProfileSetupUser(user);
-        }
+        const ready = user.emailVerified && await getCurrentUserProfile();
+        if (!active) return;
+        if (ready) setCurrentUser(user);
+        else setSetupUser(user);
       })
       .catch(() => {
         if (active) setCurrentUser(null);
@@ -65,9 +60,9 @@ function App() {
   if (!currentUser) {
     return (
       <AdminAuth
-        initialUser={profileSetupUser ?? undefined}
+        initialUser={setupUser ?? undefined}
         onAuthenticated={(user) => {
-          setProfileSetupUser(null);
+          setSetupUser(null);
           setCurrentUser(user);
         }}
       />
@@ -116,7 +111,7 @@ function App() {
             onClick={async () => {
               await logout();
               setCurrentUser(null);
-              setProfileSetupUser(null);
+              setSetupUser(null);
             }}
             type="button"
           >
