@@ -1,37 +1,38 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Button, StyleSheet, Text, View } from "react-native";
 import { Redirect } from "expo-router";
 import HomeScreen from "../../App";
-import { getCurrentUser, getCurrentUserProfile } from "../services/auth";
+import { getCurrentUser, resolveProfile } from "../services/auth";
+import { pendingVerificationEmail } from "../services/pendingProfile";
+
+type Status = "loading" | "ready" | "signed-out" | "verify" | "failed" | { issue: string };
 
 export default function IndexRoute() {
-  const [status, setStatus] = useState<"loading" | "ready" | "signed-out" | "profile-incomplete">("loading");
+  const [status, setStatus] = useState<Status>("loading");
 
   useEffect(() => {
+    if (status !== "loading") return;
     let active = true;
 
     getCurrentUser()
       .then(async (user) => {
         if (!active) return;
-        if (!user) {
-          setStatus("signed-out");
+        if (!user || user.emailVerified === false) {
+          const pendingEmail = await pendingVerificationEmail();
+          if (active) setStatus(pendingEmail ? "verify" : "signed-out");
           return;
         }
-        try {
-          const profile = await getCurrentUserProfile();
-          if (active) setStatus(profile ? "ready" : "profile-incomplete");
-        } catch {
-          if (active) setStatus("profile-incomplete");
-        }
+        const profile = await resolveProfile(user);
+        if (active) setStatus(profile.ready ? "ready" : { issue: profile.issue });
       })
       .catch(() => {
-        if (active) setStatus("signed-out");
+        if (active) setStatus("failed");
       });
 
     return () => {
       active = false;
     };
-  }, []);
+  }, [status]);
 
   if (status === "loading") {
     return (
@@ -42,7 +43,18 @@ export default function IndexRoute() {
   }
 
   if (status === "signed-out") return <Redirect href="/login" />;
-  if (status === "profile-incomplete") return <Redirect href="/complete-profile" />;
+  if (status === "verify") return <Redirect href="/register" />;
+  if (status === "failed") {
+    return (
+      <View style={styles.loading}>
+        <Text accessibilityRole="alert">Could not load your account.</Text>
+        <Button title="Try again" onPress={() => setStatus("loading")} />
+      </View>
+    );
+  }
+  if (typeof status === "object") {
+    return <Redirect href={{ pathname: "/complete-profile", params: status }} />;
+  }
   return <HomeScreen />;
 }
 

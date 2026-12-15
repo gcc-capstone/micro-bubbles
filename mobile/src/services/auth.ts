@@ -1,10 +1,20 @@
 import { neon } from "../lib/neon";
+import { clearPendingProfile, getPendingProfile, markVerified, rememberProfile } from "./pendingProfile";
 
 type AuthUser = {
     id: string;
     name: string;
     email: string;
+    emailVerified?: boolean;
 };
+
+export const profileErrors = {
+    username: "That username is taken. Choose another one.",
+    phone: "That phone number is already in use.",
+    email: "That email address is already in use.",
+    save: "Could not save your profile. Check your details and try again.",
+};
+export type ProfileIssue = keyof typeof profileErrors;
 
 export type UserProfileInput = {
     username: string;
@@ -13,8 +23,6 @@ export type UserProfileInput = {
     firstName: string;
     lastName: string;
 };
-
-let pendingProfile: UserProfileInput | null = null;
 
 function unwrapAuthResult<T>(result: { data: unknown; error?: unknown }): T {
     if (result.error) {
@@ -42,7 +50,33 @@ export async function register(
     });
 
     const data = unwrapAuthResult<{ user: AuthUser }>(result);
-    pendingProfile = profile;
+    await rememberProfile(data.user.id, profile);
+    return data;
+}
+
+export async function verifyEmail(email: string, otp: string) {
+    // neon-js installs Better Auth's email OTP client plugin at runtime, but
+    // its exported client type currently omits the plugin API.
+    const authWithEmailOtp = neon.auth as unknown as {
+        emailOtp: {
+            verifyEmail(input: { email: string; otp: string }): Promise<{
+                data: unknown;
+                error?: unknown;
+            }>;
+        };
+    };
+    const result = await authWithEmailOtp.emailOtp.verifyEmail({
+        email,
+        otp,
+    });
+
+    const data = unwrapAuthResult<{
+        status: boolean;
+        token: string | null;
+        user: AuthUser;
+    }>(result);
+    if (!data.status) throw new Error("Email verification failed.");
+    await markVerified(data.user.id);
     return data;
 }
 
@@ -64,6 +98,7 @@ export async function logout() {
 
 export async function getCurrentUser() {
     const result = await neon.auth.getSession();
+    if (result.error) throw new Error(result.error.message ?? "Could not check your session.");
     const data = result.data;
 
     if (data && typeof data === "object" && "user" in data) {
@@ -71,10 +106,6 @@ export async function getCurrentUser() {
     }
 
     return null;
-}
-
-export function getPendingProfile() {
-    return pendingProfile;
 }
 
 export async function getCurrentUserProfile() {
@@ -90,7 +121,22 @@ export async function getCurrentUserProfile() {
     return data;
 }
 
-export async function completeUserProfile(profile: UserProfileInput) {
+// The same check runs after verification, sign-in and app restart. Some
+// verification responses don't establish a session until the next sign-in.
+export async function resolveProfile(user: AuthUser) {
+    const existing = await getCurrentUserProfile();
+    if (existing) {
+        await clearPendingProfile(user.id);
+        return { ready: true } as const;
+    }
+
+    const draft = await getPendingProfile(user);
+    if (!draft) return { ready: false, issue: "" } as const;
+    const issue = await completeUserProfile(user.id, draft);
+    return issue ? { ready: false, issue } as const : { ready: true } as const;
+}
+
+export async function completeUserProfile(userId: string, profile: UserProfileInput): Promise<ProfileIssue | null> {
     const { error } = await neon.from("users").insert({
         username: profile.username,
         phone: profile.phone,
@@ -100,8 +146,14 @@ export async function completeUserProfile(profile: UserProfileInput) {
     });
 
     if (error) {
-        throw new Error(error.message);
+        if (error.code === "23505") {
+            if (error.message.includes("users_username_unique")) return "username";
+            if (error.message.includes("users_phone_unique")) return "phone";
+            if (error.message.includes("users_email_unique")) return "email";
+        }
+        return "save";
     }
 
-    pendingProfile = null;
+    await clearPendingProfile(userId);
+    return null;
 }

@@ -10,26 +10,30 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { getPendingProfile } from "../services/pendingProfile";
 import {
   completeUserProfile,
   getCurrentUser,
   getCurrentUserProfile,
-  getPendingProfile,
+  profileErrors,
+  type ProfileIssue,
   type UserProfileInput,
 } from "../services/auth";
 
 export default function CompleteProfile() {
   const router = useRouter();
-  const pending = getPendingProfile();
-  const [email, setEmail] = useState(pending?.email ?? "");
-  const [firstName, setFirstName] = useState(pending?.firstName ?? "");
-  const [lastName, setLastName] = useState(pending?.lastName ?? "");
-  const [username, setUsername] = useState(pending?.username ?? "");
-  const [phone, setPhone] = useState(pending?.phone ?? "");
+  const { issue } = useLocalSearchParams<{ issue?: ProfileIssue }>();
+  const [account, setAccount] = useState<{ id: string; email: string } | null>(null);
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [username, setUsername] = useState("");
+  const [phone, setPhone] = useState("");
   const [checking, setChecking] = useState(true);
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(
+    issue && Object.hasOwn(profileErrors, issue) ? profileErrors[issue] : ""
+  );
 
   useEffect(() => {
     let active = true;
@@ -37,16 +41,24 @@ export default function CompleteProfile() {
     getCurrentUser()
       .then(async (user) => {
         if (!active) return;
-        if (!user) {
-          router.replace("/login");
+        if (!user || user.emailVerified === false) {
+          router.replace("/");
           return;
         }
-        setEmail(user.email);
-        try {
-          const profile = await getCurrentUserProfile();
-          if (profile) router.replace("/");
-        } catch {
-          // Allow the user to submit the profile and show any insert policy error there.
+        const profile = await getCurrentUserProfile();
+        if (!active) return;
+        if (profile) {
+          router.replace("/");
+          return;
+        }
+        const draft = await getPendingProfile(user);
+        if (!active) return;
+        setAccount(user);
+        if (draft) {
+          setFirstName(draft.firstName);
+          setLastName(draft.lastName);
+          setUsername(draft.username);
+          setPhone(draft.phone);
         }
       })
       .catch((error) => {
@@ -64,20 +76,22 @@ export default function CompleteProfile() {
   }, [router]);
 
   async function handleSubmit() {
+    if (!account || loading) return;
     setMessage("");
     setLoading(true);
 
     const profile: UserProfileInput = {
       username: username.trim(),
       phone: phone.trim(),
-      email,
+      email: account.email,
       firstName: firstName.trim(),
       lastName: lastName.trim(),
     };
 
     try {
-      await completeUserProfile(profile);
-      router.replace("/");
+      const problem = await completeUserProfile(account.id, profile);
+      if (problem) setMessage(profileErrors[problem]);
+      else router.replace("/");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Could not save your profile.");
     } finally {
@@ -89,6 +103,17 @@ export default function CompleteProfile() {
     return <View style={styles.center}><ActivityIndicator size="large" color="#237b65" /></View>;
   }
 
+  if (!account) {
+    return (
+      <View style={styles.center}>
+        <Text accessibilityRole="alert" style={styles.error}>{message}</Text>
+        <Pressable accessibilityRole="button" onPress={() => router.replace("/")}>
+          <Text>Try again</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
   return (
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
@@ -98,10 +123,10 @@ export default function CompleteProfile() {
           <Text style={styles.subtitle}>Add the details needed to set up your Bubbles account.</Text>
 
           <Text style={styles.label}>First name</Text>
-          <TextInput autoComplete="given-name" onChangeText={setFirstName} placeholder="First name" style={styles.input} value={firstName} />
+          <TextInput autoComplete="given-name" maxLength={50} onChangeText={setFirstName} placeholder="First name" style={styles.input} value={firstName} />
 
           <Text style={styles.label}>Last name</Text>
-          <TextInput autoComplete="family-name" onChangeText={setLastName} placeholder="Last name" style={styles.input} value={lastName} />
+          <TextInput autoComplete="family-name" maxLength={50} onChangeText={setLastName} placeholder="Last name" style={styles.input} value={lastName} />
 
           <Text style={styles.label}>Username</Text>
           <TextInput autoCapitalize="none" autoComplete="username" maxLength={30} onChangeText={setUsername} placeholder="Choose a username" style={styles.input} value={username} />
