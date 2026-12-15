@@ -6,7 +6,8 @@ export default function LoginRoute() {
 
   return (
     <Login
-      onRegister={() => router.push("/register")}
+      onRegister={() => router.replace("/register")}
+      onVerify={email => router.replace({ pathname: "/register", params: { email } })}
       onSignedIn={() => router.replace("/")}
     />
   );

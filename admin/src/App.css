@@ -59,6 +59,9 @@
 }
 
 .modal {
+    max-height: 90dvh;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
     background: white;
     color: #222;
     padding: 2rem;
@@ -86,7 +89,8 @@
     margin: 1.25rem 0;
 }
 
-.modal input {
+.modal input,
+.modal select {
     padding: 0.75rem;
     border: 1px solid #ddd;
     border-radius: 0.5rem;
@@ -97,6 +101,31 @@
 
 .qr-modal {
     text-align: center;
+}
+
+.qr-modal .auth-link {
+    display: block;
+    margin: 1rem auto 0;
+}
+
+.qr-container svg {
+    max-width: 100%;
+    height: auto;
+}
+
+@media print {
+    body:has(.qr-modal) :is(.admin-header, .welcome-section, .create-card, .admin-content > p,
+        .bubble-dashboard > :not(.modal-overlay), footer, button) {
+        display: none;
+    }
+
+    .modal-overlay {
+        background: white;
+    }
+    .modal.qr-modal {
+        max-height: none;
+        overflow: visible;
+    }
 }
 
 .qr-container {
@@ -699,6 +728,7 @@
 }
 
 .dashboard-controls {
+    flex-wrap: wrap;
     display: flex;
     align-items: center;
     gap: 1rem;
@@ -720,6 +750,7 @@
 }
 
 .bubble-row {
+    overflow-wrap: anywhere;
     display: flex;
     justify-content: space-between;
     align-items: center;

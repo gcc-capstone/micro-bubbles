@@ -5,7 +5,7 @@ import HomeScreen from "../../App";
 import { getCurrentUser, resolveProfile } from "../services/auth";
 import { pendingVerificationEmail } from "../services/pendingProfile";
 
-type Status = "loading" | "ready" | "signed-out" | "verify" | "failed" | { issue: string };
+type Status = "loading" | "signed-out" | "verify" | "failed" | { issue: string } | { userId: string };
 
 export default function IndexRoute() {
   const [status, setStatus] = useState<Status>("loading");
@@ -23,7 +23,7 @@ export default function IndexRoute() {
           return;
         }
         const profile = await resolveProfile(user);
-        if (active) setStatus(profile.ready ? "ready" : { issue: profile.issue });
+        if (active) setStatus(profile.ready ? { userId: user.id } : { issue: profile.issue });
       })
       .catch(() => {
         if (active) setStatus("failed");
@@ -52,10 +52,10 @@ export default function IndexRoute() {
       </View>
     );
   }
-  if (typeof status === "object") {
+  if ("issue" in status) {
     return <Redirect href={{ pathname: "/complete-profile", params: status }} />;
   }
-  return <HomeScreen />;
+  return <HomeScreen key={status.userId} userId={status.userId} />;
 }
 
 const styles = StyleSheet.create({

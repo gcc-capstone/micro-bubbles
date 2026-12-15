@@ -1,58 +1,38 @@
-export type Member = {
-  userId: string; // unique, never changes; also the ID
-  firstName: string;
-  lastName: string;
-  location: string | null;
-};
+import { neon } from "../src/lib/neon";
 
-// One Bubble, shaped like the API will send it.
-// Match admin/src/models/Bubble.ts for names
 export type Bubble = {
-  bubbleId: string;
+  bubble_id: string;
   name: string;
-  members: Member[]; 
+  details: string | null;
+  color: string;
+  is_private: boolean;
+  is_owner: boolean;
+  pending: boolean;
+  members: { user_id: string; first_name: string; last_name: string }[];
 };
 
-// Dummy data
-const FAKE_BUBBLES: Bubble[] = [
-  {
-    bubbleId: 'family',
-    name: 'Family',
-    members: [
-      { userId: 'u1', firstName: 'Ina', lastName: 'Tang', location: 'Home' },
-      { userId: 'u2', firstName: 'Beru', lastName: 'Tang', location: 'Lincoln High' },
-    ],
-  },
-  {
-    bubbleId: 'soccer',
-    name: 'Home Soccer',
-    members: [
-      { userId: 'u3', firstName: 'Karen', lastName: 'Ross', location: 'Davis Park' },
-      { userId: 'u4', firstName: 'Sam', lastName: 'Ortiz', location: null },
-    ],
-  },
-  { bubbleId: 'work', name: 'Work', members: [] },
-  {
-    bubbleId: 'ski',
-    name: 'Ski Resort',
-    members: [{ userId: 'u5', firstName: 'Mia', lastName: 'Chen', location: 'Mesa Rim' }],
-  },
-  {
-    bubbleId: 'turing-choir',
-    name: 'Turing Choir',
-    members: [
-      { userId: 'u6', firstName: 'Sydney', lastName: 'Goettel', location: 'Campus' },
-      { userId: 'u7', firstName: 'Sam', lastName: 'Mayfield', location: 'Campus' },
-      { userId: 'u8', firstName: 'Tim', lastName: 'Shin', location: 'Campus' },
-      { userId: 'u1', firstName: 'Ina', lastName: 'Tang', location: 'Home' },
-    ],
-  },
-];
-
-/**
- * Get the Bubbles this user belongs to.
- * The only place in the app that knows where Bubbles come from.
- */
 export async function getBubbles(): Promise<Bubble[]> {
-  return FAKE_BUBBLES;
+  const { data, error } = await neon.rpc("my_bubbles");
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
+
+export async function joinBubble(token: string): Promise<string> {
+  const { data, error } = await neon.rpc("join_bubble_code", { p_token: token });
+  if (error || typeof data !== "string") throw new Error(error?.message ?? "Could not join this Bubble.");
+  return data;
+}
+
+export async function respondToInvite(bubbleId: string, accept: boolean) {
+  const { error } = await neon.rpc("respond_bubble_invite", {
+    p_bubble: bubbleId,
+    p_accept: accept,
+  });
+  if (error) throw new Error(error.message);
+}
+
+export async function leaveBubble(bubbleId: string, userId: string) {
+  const { error } = await neon.from("bubble_members").delete()
+    .eq("bubble_id", bubbleId).eq("user_id", userId);
+  if (error) throw new Error(error.message);
 }

@@ -10,15 +10,16 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { register, verifyEmail, type UserProfileInput } from "../services/auth";
+import { register, resendVerificationCode, verifyEmail, type UserProfileInput } from "../services/auth";
 import { pendingVerificationEmail } from "../services/pendingProfile";
 
 type RegisterProps = {
+  verifyAddress?: string;
   onLogin: () => void;
   onVerified: () => void;
 };
 
-export default function Register({ onLogin, onVerified }: RegisterProps) {
+export default function Register({ onLogin, onVerified, verifyAddress }: RegisterProps) {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [username, setUsername] = useState("");
@@ -34,7 +35,8 @@ export default function Register({ onLogin, onVerified }: RegisterProps) {
 
   useEffect(() => {
     let active = true;
-    pendingVerificationEmail().then((pendingEmail) => {
+    pendingVerificationEmail().then((savedEmail) => {
+      const pendingEmail = verifyAddress || savedEmail;
       if (!active) return;
       if (pendingEmail) {
         setEmail(pendingEmail);
@@ -43,7 +45,7 @@ export default function Register({ onLogin, onVerified }: RegisterProps) {
       setRestoring(false);
     });
     return () => { active = false; };
-  }, []);
+  }, [verifyAddress]);
 
   const formDisabled = loading || (awaitingVerification
     ? !verificationCode.trim()
@@ -71,6 +73,21 @@ export default function Register({ onLogin, onVerified }: RegisterProps) {
       setMessage("We sent a verification code to your email.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Registration failed.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleResend() {
+    setLoading(true);
+    try {
+      await resendVerificationCode(email.trim());
+      setVerificationCode("");
+      setMessageType("success");
+      setMessage("A new code was sent. Use the most recent email.");
+    } catch (error) {
+      setMessageType("error");
+      setMessage(error instanceof Error ? error.message : "Could not resend your code.");
     } finally {
       setLoading(false);
     }
@@ -224,6 +241,12 @@ export default function Register({ onLogin, onVerified }: RegisterProps) {
               </Text>
             )}
           </Pressable>
+
+          {awaitingVerification && (
+            <Pressable accessibilityRole="button" disabled={loading} style={styles.footer} onPress={handleResend}>
+              <Text style={styles.link}>Resend code</Text>
+            </Pressable>
+          )}
 
           {awaitingVerification && (
             <Pressable

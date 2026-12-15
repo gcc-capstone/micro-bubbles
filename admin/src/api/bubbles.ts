@@ -1,47 +1,124 @@
-const API_URL = import.meta.env.VITE_API_BASE_URL;
+import { neon } from "../lib/neon";
 
-// POST: Create a Bubble
-export async function createBubble(bubbleData: {
+export type CreateBubbleData = { // information frontend sends to the db
     name: string;
     details: string | null;
     isPrivate: boolean;
-    ownerId: string;
-}) {
-    const response = await fetch(`${API_URL}/api/bubbles`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-        },
-        body: JSON.stringify(bubbleData),
+    color: string;
+};
+
+export type BubbleRow = { // information the db returns
+    bubble_id: string;
+    owner_id: string;
+    name: string;
+    details: string | null;
+    is_private: boolean;
+    color: string;
+};
+
+export async function createBubble(input: CreateBubbleData): Promise<void> {
+    const { error } = await neon.rpc("create_owned_bubble", {
+        p_name: input.name,
+        p_details: input.details,
+        p_private: input.isPrivate,
+        p_color: input.color,
     });
-
-    if (!response.ok) {
-        throw new Error("Failed to create Bubble");
-    }
-
-    return response.json();
+    if (error) throw new Error(error.message);
 }
 
 // DELETE: Delete a Bubble
-export async function deleteBubble(bubbleId: string) {
-    const response = await fetch(`${API_URL}/api/bubbles/${bubbleId}`, {
-        method: "DELETE",
-    });
+export async function deleteBubble(bubbleId: string): Promise<BubbleRow> {
+    const { data, error } = await neon
+        .from("bubbles")
+        .delete()
+        .eq("bubble_id", bubbleId) // to match Neon's snake_case
+        .select()
+        .single();
 
-    if (!response.ok) {
-        throw new Error("Failed to delete Bubble");
+    if (error) {
+        throw new Error(error.message);
     }
 
-    return response.json();
+    if (!data) {
+        throw new Error("Could not delete Bubble");
+    }
+
+    return data;
 }
 
-// GET: Retrieve all Bubbles
-export async function getBubbles() {
-    const response = await fetch(`${API_URL}/api/bubbles`);
+export async function getBubbles(ownerId: string): Promise<BubbleRow[]> {
+    const { data, error } = await neon
+        .from("bubbles")
+        .select("*")
+        .eq("owner_id", ownerId);
 
-    if (!response.ok) {
-        throw new Error("Failed to retrieve Bubbles");
+    if (error) {
+        throw new Error(error.message);
     }
 
-    return response.json();
+    return data ?? [];
+}
+
+// GET: Retrieve a specific Bubble
+export async function getBubble(bubbleId: string): Promise<BubbleRow> {
+    const { data, error } = await neon
+        .from("bubbles")
+        .select("*")
+        .eq("bubble_id", bubbleId)
+        .single();
+
+    if (error) {
+        throw new Error(error.message);
+    }
+
+    if (!data) {
+        throw new Error("Bubble not found");
+    }
+
+    return data;
+}
+
+// PATCH: Update a Bubble
+export async function updateBubble(
+    bubbleId: string,
+    bubbleData: Partial<CreateBubbleData>
+): Promise<BubbleRow> {
+    const updates: Partial<Omit<BubbleRow, "bubble_id" | "owner_id">> = {}; // Exclude the ids from the partial
+
+    if (bubbleData.name !== undefined) {
+        updates.name = bubbleData.name;
+    }
+
+    if (bubbleData.details !== undefined) {
+        updates.details = bubbleData.details;
+    }
+
+    if (bubbleData.isPrivate !== undefined) {
+        updates.is_private = bubbleData.isPrivate;
+    }
+
+    if (bubbleData.color !== undefined) {
+        updates.color = bubbleData.color;
+    }
+
+    if (Object.keys(updates).length === 0) {
+        throw new Error("No Bubble updates provided");
+    }
+
+    const { data, error } = await neon
+        .from("bubbles")
+        .update(updates)
+        .eq("bubble_id", bubbleId)
+        .select()
+        .single();
+
+    if (error) {
+        throw new Error(error.message);
+    }
+
+    if (!data) {
+        throw new Error("Could not update Bubble");
+    }
+
+    return data;
 }

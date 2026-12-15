@@ -15,9 +15,10 @@ import { login } from "../services/auth";
 type LoginProps = {
   onSignedIn: (user: { id: string; name: string; email: string }) => void;
   onRegister: () => void;
+  onVerify: (email: string) => void;
 };
 
-export default function Login({ onSignedIn, onRegister }: LoginProps) {
+export default function Login({ onSignedIn, onRegister, onVerify }: LoginProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
@@ -28,8 +29,9 @@ export default function Login({ onSignedIn, onRegister }: LoginProps) {
     setLoading(true);
 
     try {
-      const data = await login(email.trim(), password);
-      onSignedIn(data.user);
+      const user = await login(email.trim(), password);
+      if (user) onSignedIn(user);
+      else onVerify(email.trim());
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Sign in failed.");
     } finally {

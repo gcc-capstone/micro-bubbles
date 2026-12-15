@@ -5,6 +5,7 @@ type BubbleUpdates = {
     name: string;
     isPrivate: boolean;
     details: string | null;
+    color: string;
 };
 
 export class Bubble {
@@ -14,6 +15,7 @@ export class Bubble {
     isPrivate: boolean;
     details: string | null;
     members: User[];
+    color: string;
 
     constructor(
         bubbleId: string,
@@ -21,7 +23,8 @@ export class Bubble {
         ownerId: string,
         isPrivate: boolean,
         details: string | null = null,
-        members: User[] = []
+        members: User[] = [],
+        color: string = "#3E8ED0"
     ) {
         this.bubbleId = bubbleId;
         this.name = name;
@@ -29,6 +32,7 @@ export class Bubble {
         this.isPrivate = isPrivate;
         this.details = details;
         this.members = members;
+        this.color = color;
     }
 
     addMember(user: User): void {
@@ -56,6 +60,9 @@ export class Bubble {
         }
         if (updates.details !== undefined) {
             this.details = updates.details;
+        }
+        if (updates.color !== undefined) {
+            this.color = updates.color;
         }
     }
 }

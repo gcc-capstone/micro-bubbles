@@ -1,89 +1,43 @@
-import { useState } from 'react';
-import { Dimensions, LayoutAnimation, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
-import { BAR_HEIGHT } from './BubbleBar';
-import { Bubble } from '../data/bubbles';
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import type { Bubble } from "../data/bubbles";
 
-// Heights
-const CLOSED = 100;
-const OPEN = Dimensions.get('window').height * 0.6;
+type Props = {
+  bubble: Bubble;
+  userId: string;
+  busy: boolean;
+  onLeave: () => void;
+};
 
-// { bubble }: take the bubble property out of the object that comes in, and make it a variable called "bubble"
-// { bubble?: Bubble }: props object has a property bubble of type Bubble
-export default function HomeSheet({ bubble }: { bubble?: Bubble }) {
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const [drag, setDrag] = useState(0); // how far finger has moved
-
-  // Start from open or closed height, then follow finger
-  const startHeight = sheetOpen ? OPEN : CLOSED;
-  const height = Math.min(OPEN, Math.max(CLOSED, startHeight - drag));
-
-  /**
-   * Open/close sheet with animation
-   * @param open if sheet is currently open
-   */
-  function moveSheet(open: boolean) {
-    // 150 ms snaptime, opacity for text to fade in/out
-    LayoutAnimation.configureNext(LayoutAnimation.create(300, 'easeInEaseOut', 'opacity'));  
-    setSheetOpen(open);
-    setDrag(0);
-  }
-
-  // PanResponder is React Native's drag detector
-  // We never need setPan
-  // Remember this between redraws
-  const [pan, _] = useState(() =>
-    PanResponder.create({
-      // Respond when finger (g for gesture) moves 8 dp up or down
-      onMoveShouldSetPanResponderCapture: (_, g) => Math.abs(g.dy) > 8,
-
-      // While dragging, follow the finger
-      onPanResponderMove: (_, g) => setDrag(g.dy),
-
-      // On release, open if moved up (close if moved down)
-      onPanResponderRelease: (_, g) => moveSheet(g.dy < 0),
-    })
-  );
-
+export default function HomeSheet({ bubble, userId, busy, onLeave }: Props) {
   return (
-    <View style={[styles.sheet, { height }]} {...pan.panHandlers}>
-      {/* Pressable is a pressable wrapper that takes an onPress function.
-        * onPress takes a function that it can call later, hence the () =>
-        */}
-      <Pressable style={styles.sheetHeader} onPress={() => moveSheet(!sheetOpen)}>
-        <Text style={styles.sheetTitle}>{bubble?.name ?? ''}</Text>
-      </Pressable>
-
-      {/* Only draw the list when the sheet is pulled up */}
-      {height > CLOSED && bubble && (
-        <View style={styles.sheetBody}>
-          {bubble.members.length === 0 && <Text style={styles.muted}>No members yet</Text>}
-
-          {bubble.members.map((m) => (
-            <View key={m.userId} style={styles.member}>
-              <Text style={styles.memberName}>{m.firstName} {m.lastName}</Text>
-              <Text style={styles.muted}>{m.location ?? 'Location off'}</Text>
-            </View>
-          ))}
+    <View style={[styles.sheet, { borderTopColor: bubble.color }]}>
+      <Text style={styles.meta}>
+        {bubble.is_private ? "Private" : "Public"}{bubble.is_owner ? " · You own this Bubble" : ""}
+      </Text>
+      <Text style={styles.title}>{bubble.name}</Text>
+      {!!bubble.details && <Text style={styles.body}>{bubble.details}</Text>}
+      <Text style={styles.heading}>Members ({bubble.members.length})</Text>
+      {bubble.members.map(member => (
+        <View key={member.user_id} style={styles.member}>
+          <Text style={styles.body}>
+            {member.first_name} {member.last_name}{member.user_id === userId ? " (you)" : ""}
+          </Text>
         </View>
-      )}
+      ))}
+      <Pressable accessibilityRole="button" disabled={busy} onPress={onLeave} style={styles.leave}>
+        <Text style={styles.danger}>Leave Bubble</Text>
+      </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  sheet: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: BAR_HEIGHT,
-    backgroundColor: '#fff',
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-  },
-  sheetHeader: { padding: 20 },
-  sheetTitle: { fontSize: 18, fontWeight: 'bold' },
-  sheetBody: { paddingHorizontal: 20 },
-  member: { paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#ddd' },
-  memberName: { fontSize: 16 },
-  muted: { color: '#888', marginTop: 2 },
+  sheet: { backgroundColor: "white", padding: 22, borderRadius: 22, borderTopWidth: 5, gap: 8 },
+  title: { fontSize: 24, fontWeight: "700", color: "#173b33" },
+  meta: { fontSize: 14, color: "#526861" },
+  body: { fontSize: 16, color: "#27453e", lineHeight: 23 },
+  heading: { marginTop: 16, fontSize: 16, fontWeight: "700", color: "#237b65" },
+  member: { paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "#d8e2dd" },
+  leave: { paddingVertical: 14, alignItems: "center" },
+  danger: { fontSize: 15, fontWeight: "700", color: "#a32929" },
 });

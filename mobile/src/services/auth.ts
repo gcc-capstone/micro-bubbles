@@ -54,50 +54,52 @@ export async function register(
     return data;
 }
 
-export async function verifyEmail(email: string, otp: string) {
-    // neon-js installs Better Auth's email OTP client plugin at runtime, but
-    // its exported client type currently omits the plugin API.
-    const authWithEmailOtp = neon.auth as unknown as {
-        emailOtp: {
-            verifyEmail(input: { email: string; otp: string }): Promise<{
-                data: unknown;
-                error?: unknown;
-            }>;
-        };
+// Neon installs the email OTP client at runtime but omits it from the client type.
+type OtpResult<T> = Promise<{ data: T | null; error?: { message?: string } | null }>;
+const { emailOtp } = neon.auth as unknown as {
+    emailOtp: {
+        verifyEmail(input: { email: string; otp: string }): OtpResult<{ status: boolean }>;
+        sendVerificationOtp(input: { email: string; type: "email-verification" }): OtpResult<{ success: boolean }>;
     };
-    const result = await authWithEmailOtp.emailOtp.verifyEmail({
-        email,
-        otp,
-    });
+};
 
-    const data = unwrapAuthResult<{
-        status: boolean;
-        token: string | null;
-        user: AuthUser;
-    }>(result);
-    if (!data.status) throw new Error("Email verification failed.");
-    await markVerified(data.user.id);
-    return data;
+export async function resendVerificationCode(email: string) {
+    const { data, error } = await emailOtp.sendVerificationOtp({ email, type: "email-verification" });
+    if (error || !data?.success) throw new Error(error?.message ?? "Could not resend your code.");
 }
 
-export async function login(
-    email: string,
-    password: string
-) {
-    const result = await neon.auth.signIn.email({
-        email,
-        password
-    });
+export async function verifyEmail(email: string, otp: string) {
+    const { data, error } = await emailOtp.verifyEmail({ email, otp });
+    if (error || !data?.status) throw new Error(error?.message ?? "Email verification failed.");
+    await markVerified(email);
+}
 
-    return unwrapAuthResult<{ user: AuthUser }>(result);
+function needsVerification(error: unknown) {
+    if (!error || typeof error !== "object") return false;
+    if ("code" in error && (error.code === "email_not_confirmed" || error.code === "EMAIL_NOT_VERIFIED")) return true;
+    return "message" in error && error.message === "Email not verified";
+}
+
+export async function login(email: string, password: string) {
+    try {
+        const result = await neon.auth.signIn.email({ email, password });
+        if (needsVerification(result.error)) return null;
+        const { user } = unwrapAuthResult<{ user: AuthUser }>(result);
+        return user.emailVerified === false ? null : user;
+    } catch (error) {
+        if (needsVerification(error)) return null;
+        throw error;
+    }
 }
 
 export async function logout() {
-    return await neon.auth.signOut();
+    const { error } = await neon.auth.signOut();
+    if (error) throw new Error(error.message ?? "Could not sign out.");
 }
 
 export async function getCurrentUser() {
-    const result = await neon.auth.getSession();
+    // OTP verification can leave a stale signed-out response in the session cache.
+    const result = await neon.auth.getSession({ fetchOptions: { headers: { "X-Force-Fetch": "true" } } });
     if (result.error) throw new Error(result.error.message ?? "Could not check your session.");
     const data = result.data;
 
