@@ -5,7 +5,7 @@
 Use the branch shared by `admin/.env.local` and `mobile/.env`. The migrations expect the existing `public.users`, `public.bubbles`, `public.bubble_members`, their original RLS policies, the `authenticated` role and `auth.uid()`.
 
 1. In the Neon SQL Editor, use the role that owns the three public tables. It must be able to read `id` and `email` from `neon_auth."user"`. Check with `select id, email from neon_auth."user" limit 0;`.
-2. Run [001_bubble_membership.sql](001_bubble_membership.sql) once, then [002_bubble_qr.sql](002_bubble_qr.sql) once. Each file is a transaction. If one fails, roll back that transaction and check the error before continuing.
+2. Run [001_bubble_membership.sql](001_bubble_membership.sql), [002_bubble_qr.sql](002_bubble_qr.sql), and [003_bubble_membership_lookup.sql](003_bubble_membership_lookup.sql) in order. If the first two have already succeeded, run only 003 as the owner of `public.is_bubble_member`. It fixes private Bubble reads without granting access to the `auth` schema.
 3. Open **Postgres database → Data API → Refresh schema cache** ([Neon instructions](https://neon.com/docs/data-api/get-started#refresh-schema-cache)). Keep `bubble_private` out of exposed schemas. Keep RLS enabled on the existing tables.
 4. Use the public Auth and Data API endpoints in the apps. Never put a database password or owner connection string in either client.
 
@@ -23,4 +23,4 @@ A QR code is a reusable invitation, including for a private Bubble. Share it onl
 
 ## Local tests
 
-Run `npm ci && npm test` from `backend/test/`. The tests run both migrations against disposable Postgres in memory with simulated identities. The fixture is only for local tests. Never run the fixture in Neon.
+Run `npm ci && npm test` from `backend/test/`. The tests run the migrations against disposable Postgres in memory with simulated identities. The fixture is only for local tests. Never run the fixture in Neon.

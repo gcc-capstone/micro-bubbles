@@ -4,7 +4,8 @@ create schema auth;
 create function auth.uid() returns uuid language sql stable as $$
   select nullif(current_setting('test.uid', true), '')::uuid
 $$;
-grant usage on schema auth to authenticated;
+-- The Data API role can execute the bound function but cannot look it up by name.
+revoke usage on schema auth from authenticated;
 create schema neon_auth;
 create table neon_auth."user" (id uuid primary key, email text unique);
 create table public.users (
