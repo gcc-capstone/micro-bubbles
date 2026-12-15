@@ -53,7 +53,7 @@ export default function JoinScanner({ onClose, onJoined }: Props) {
             </>
           ) : token ? (
             <>
-              <Text style={styles.body}>Invitation scanned. Join this Bubble and share your name with its members?</Text>
+              <Text style={styles.body}>Join this Bubble? Members will see your name. The owner will also see your account email.</Text>
               <Pressable accessibilityRole="button" disabled={joining} onPress={join} style={styles.button}>
                 {joining ? <ActivityIndicator color="white" /> : <Text style={styles.primary}>Join Bubble</Text>}
               </Pressable>

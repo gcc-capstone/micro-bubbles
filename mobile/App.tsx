@@ -113,6 +113,7 @@ export default function HomeScreen({ userId }: { userId: string }) {
             <Text style={styles.link}>Invitation</Text>
             <Text style={styles.name}>{invite.name}</Text>
             {!!invite.details && <Text style={styles.body}>{invite.details}</Text>}
+            <Text style={styles.body}>Members will see your name when you join.</Text>
             <View style={styles.row}>
               <Pressable accessibilityRole="button" disabled={busy || loading} style={styles.button}
                 onPress={() => change(() => respondToInvite(invite.bubble_id, true), invite.bubble_id)}>

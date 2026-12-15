@@ -115,6 +115,7 @@ function App() {
           <span className="admin-user">{currentUser.name || currentUser.email}</span>
           <button
             className="sign-out-button"
+            disabled={isCreating}
             onClick={async () => {
               try {
                 await logout();
@@ -196,7 +197,10 @@ function App() {
               <div className="privacy-setting">
                 <div className="privacy-description">
                   <label htmlFor="bubble-private">Private Bubble</label>
-                  <p>Members need an invitation, a shared QR code, or an owner to add them.</p>
+                  <p>{editing && isPrivate !== editing.is_private
+                    ? "Saving this privacy change will invalidate the current QR code."
+                    : isPrivate ? "Members need an invitation, a shared QR code, or an owner to add them."
+                      : "Any signed-in user can join a public Bubble."}</p>
                 </div>
 
                 <label className="toggle">
