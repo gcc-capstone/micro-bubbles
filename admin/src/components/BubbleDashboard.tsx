@@ -25,6 +25,7 @@ const demoUsers: User[] = [
 
 type BubbleRecord = {
     bubbleId: string;
+    ownerId: string;
     name: string;
     details: string | null;
     isPrivate: boolean;
@@ -64,7 +65,8 @@ function BubbleDashboard({refreshKey}: BubbleDashboardProps) {
 
                 if (!cancelled) {
                     setBubbles(data.map((bubble) => ({
-                        bubbleId: bubble.id,
+                        bubbleId: bubble.bubble_id,
+                        ownerId: bubble.owner_id,
                         name: bubble.name,
                         details: bubble.details,
                         isPrivate: bubble.is_private,
@@ -132,7 +134,7 @@ function BubbleDashboard({refreshKey}: BubbleDashboardProps) {
         const bubbleModel = new Bubble(
             bubble.bubbleId,
             bubble.name,
-            "demo-admin",
+            bubble.ownerId,
             bubble.isPrivate,
             bubble.details,
             [...currentMembers]
@@ -165,7 +167,7 @@ function BubbleDashboard({refreshKey}: BubbleDashboardProps) {
         const bubbleModel = new Bubble(
             bubble.bubbleId,
             bubble.name,
-            "demo-admin",
+            bubble.ownerId,
             bubble.isPrivate,
             bubble.details,
             [...currentMembers]

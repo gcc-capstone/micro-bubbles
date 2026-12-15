@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import "./App.css";
-// import { createBubble, deleteBubble } from "./api/bubbles";
 import { createBubble } from "./api/bubbles";
 import BubbleDashboard from "./components/BubbleDashboard";
 import AdminAuth from "./components/AdminAuth";
@@ -28,7 +27,7 @@ function App() {
   const [selectedColor, setSelectedColor] = useState(bubbleColors[0]); // Default color = blue
   const [createdBubble, setCreatedBubble] = useState("");
   const [bubbleDetails, setBubbleDetails] = useState("");
-  const [isPrivate, setIsPrivate] = useState(false);
+  const [isPrivate, setIsPrivate] = useState(true);
 
   const [isCreating, setIsCreating] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -98,8 +97,6 @@ function App() {
         details: bubbleDetails.trim() || null,
         isPrivate,
         color: selectedColor,
-        // ownerId: currentUser.id,
-        // user that is currently logged in
     });
 
       setCreatedBubble(result.name);
@@ -107,7 +104,7 @@ function App() {
       // Reset form after successful creation
       setBubbleName("");
       setBubbleDetails("");
-      setIsPrivate(false);
+      setIsPrivate(true);
       setSelectedColor(bubbleColors[0])
 
       // Refresh dashboard

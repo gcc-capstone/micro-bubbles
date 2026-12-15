@@ -8,7 +8,8 @@ export type CreateBubbleData = {
 };
 
 export type BubbleRow = {
-    id: string;
+    bubble_id: string;
+    owner_id: string;
     name: string;
     details: string | null;
     is_private: boolean;
@@ -44,7 +45,7 @@ export async function deleteBubble(bubbleId: string): Promise<BubbleRow> {
     const { data, error } = await neon
         .from("bubbles")
         .delete()
-        .eq("id", bubbleId)
+        .eq("bubble_id", bubbleId) // to match Neon's snake_case
         .select()
         .single();
 
@@ -77,7 +78,7 @@ export async function getBubble(bubbleId: string): Promise<BubbleRow> {
     const { data, error } = await neon
         .from("bubbles")
         .select("*")
-        .eq("id", bubbleId)
+        .eq("bubble_id", bubbleId)
         .single();
 
     if (error) {
@@ -96,7 +97,7 @@ export async function updateBubble(
     bubbleId: string,
     bubbleData: Partial<CreateBubbleData>
 ): Promise<BubbleRow> {
-    const updates: Partial<Omit<BubbleRow, "id">> = {};
+    const updates: Partial<Omit<BubbleRow, "bubble_id" | "owner_id">> = {}; // Exclude the ids from the partial
 
     if (bubbleData.name !== undefined) {
         updates.name = bubbleData.name;
@@ -121,7 +122,7 @@ export async function updateBubble(
     const { data, error } = await neon
         .from("bubbles")
         .update(updates)
-        .eq("id", bubbleId)
+        .eq("bubble_id", bubbleId)
         .select()
         .single();
 
