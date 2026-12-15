@@ -1,4 +1,4 @@
-import { getNeonClient } from "../lib/neon";
+import { neon } from "../lib/neon";
 
 export type CreateBubbleData = {
     name: string;
@@ -17,8 +17,6 @@ export type BubbleRow = {
 
 // POST: Create a Bubble
 export async function createBubble(bubbleData: CreateBubbleData): Promise<BubbleRow> {
-    const neon = getNeonClient();
-
     const { data, error } = await neon
         .from("bubbles")
         .insert({
@@ -43,8 +41,6 @@ export async function createBubble(bubbleData: CreateBubbleData): Promise<Bubble
 
 // DELETE: Delete a Bubble
 export async function deleteBubble(bubbleId: string): Promise<BubbleRow> {
-    const neon = getNeonClient();
-
     const { data, error } = await neon
         .from("bubbles")
         .delete()
@@ -65,8 +61,6 @@ export async function deleteBubble(bubbleId: string): Promise<BubbleRow> {
 
 // GET: Retrieve all accessible Bubbles
 export async function getBubbles(): Promise<BubbleRow[]> {
-    const neon = getNeonClient();
-
     const { data, error } = await neon
         .from("bubbles")
         .select("*");
@@ -80,8 +74,6 @@ export async function getBubbles(): Promise<BubbleRow[]> {
 
 // GET: Retrieve a specific Bubble
 export async function getBubble(bubbleId: string): Promise<BubbleRow> {
-    const neon = getNeonClient();
-
     const { data, error } = await neon
         .from("bubbles")
         .select("*")
@@ -104,8 +96,6 @@ export async function updateBubble(
     bubbleId: string,
     bubbleData: Partial<CreateBubbleData>
 ): Promise<BubbleRow> {
-    const neon = getNeonClient();
-
     const updates: Partial<Omit<BubbleRow, "id">> = {};
 
     if (bubbleData.name !== undefined) {
