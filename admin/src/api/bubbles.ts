@@ -1,13 +1,13 @@
 import { neon } from "../lib/neon";
 
-export type CreateBubbleData = {
+export type CreateBubbleData = { // information frontend sends to the db
     name: string;
     details: string | null;
     isPrivate: boolean;
     color: string;
 };
 
-export type BubbleRow = {
+export type BubbleRow = { // information the db returns
     bubble_id: string;
     owner_id: string;
     name: string;
