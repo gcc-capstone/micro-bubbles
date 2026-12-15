@@ -11,6 +11,7 @@
     "preview:worker": "npm run build && wrangler dev"
   },
   "dependencies": {
+    "@neon/neon-js": "^0.10.2",
     "qrcode.react": "^4.2.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

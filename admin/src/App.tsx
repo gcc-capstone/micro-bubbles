@@ -1,9 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./App.css";
 // import { createBubble, deleteBubble } from "./api/bubbles";
 import { createBubble } from "./api/bubbles";
 import BubbleDashboard from "./components/BubbleDashboard";
-import { User } from "./models/User";
+import AdminAuth from "./components/AdminAuth";
+import {
+  getCurrentUser,
+  getCurrentUserProfile,
+  logout,
+  type AuthenticatedUser,
+} from "./services/auth";
 
 const bubbleColors = [
   "#3E8ED0", // Blue
@@ -14,38 +20,75 @@ const bubbleColors = [
   "#D9638A", // Pink
 ];
 
-// Placeholder for logged in user that creates the bubbles (admin or regular user)
-const currentUser = new User(
-    "user1",
-    "Maya",
-    "Chen",
-    "mayac",
-    "maya@email.com",
-    "555-0101"
-);
-
 function App() {
+  const [currentUser, setCurrentUser] = useState<AuthenticatedUser | null>(null);
+  const [profileSetupUser, setProfileSetupUser] = useState<AuthenticatedUser | null>(null);
+  const [checkingSession, setCheckingSession] = useState(true);
   const [bubbleName, setBubbleName] = useState("");
   const [selectedColor, setSelectedColor] = useState(bubbleColors[0]);
   const [createdBubble, setCreatedBubble] = useState("");
   const [bubbleDetails, setBubbleDetails] = useState("");
   const [isPrivate, setIsPrivate] = useState(false);
 
-  async function handleCreateBubble(
-    event: React.SubmitEvent<HTMLFormElement>
-  ) {
+  useEffect(() => {
+    let active = true;
+
+    getCurrentUser()
+      .then(async (user) => {
+        if (!active || !user) return;
+        try {
+          const profile = await getCurrentUserProfile();
+          if (active) {
+            if (profile) setCurrentUser(user);
+            else setProfileSetupUser(user);
+          }
+        } catch {
+          if (active) setProfileSetupUser(user);
+        }
+      })
+      .catch(() => {
+        if (active) setCurrentUser(null);
+      })
+      .finally(() => {
+        if (active) setCheckingSession(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (checkingSession) {
+    return <main className="auth-loading">Checking your session...</main>;
+  }
+
+  if (!currentUser) {
+    return (
+      <AdminAuth
+        initialUser={profileSetupUser ?? undefined}
+        onAuthenticated={(user) => {
+          setProfileSetupUser(null);
+          setCurrentUser(user);
+        }}
+      />
+    );
+  }
+
+  async function handleCreateBubble(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    if (!currentUser) return;
 
     const trimmedName = bubbleName.trim();
 
     if (!trimmedName) return;
 
     try {
-      const result =await createBubble({
+      const result = await createBubble({
         name: trimmedName,
         details: bubbleDetails.trim() || null,
         isPrivate,
-        ownerId: currentUser.userId, 
+        ownerId: currentUser.id,
         // user that is currently logged in
     });
 
@@ -65,7 +108,21 @@ function App() {
         <h1>
           bubbles<span>.</span>
         </h1>
-        <span className="admin-label">ADMIN PORTAL</span>
+        <div className="admin-header-actions">
+          <span className="admin-label">ADMIN PORTAL</span>
+          <span className="admin-user">{currentUser.name || currentUser.email}</span>
+          <button
+            className="sign-out-button"
+            onClick={async () => {
+              await logout();
+              setCurrentUser(null);
+              setProfileSetupUser(null);
+            }}
+            type="button"
+          >
+            Sign out
+          </button>
+        </div>
       </header>
 
       <main className="admin-content">
