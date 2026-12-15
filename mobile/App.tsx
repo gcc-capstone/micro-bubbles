@@ -7,6 +7,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import HomeSheet from "./components/HomeSheet";
 import BubbleBar from "./components/BubbleBar";
+import JoinScanner from "./components/JoinScanner";
 import { getBubbles, leaveBubble, respondToInvite, type Bubble } from "./data/bubbles";
 import { logout } from "./src/services/auth";
 
@@ -17,6 +18,7 @@ export default function HomeScreen({ userId }: { userId: string }) {
   const [revision, setRevision] = useState(0);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [scanning, setScanning] = useState(false);
   const [error, setError] = useState("");
 
   function refresh() {
@@ -101,6 +103,9 @@ export default function HomeScreen({ userId }: { userId: string }) {
             <Text style={styles.link}>Refresh</Text>
           </Pressable>
         </View>
+        <Pressable accessibilityRole="button" style={styles.button} disabled={busy} onPress={() => setScanning(true)}>
+          <Text style={styles.primary}>Scan QR</Text>
+        </Pressable>
         {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
         {loading && !rows.length && <ActivityIndicator size="large" color="#237b65" />}
         {invites.map(invite => (
@@ -132,6 +137,11 @@ export default function HomeScreen({ userId }: { userId: string }) {
           </View>
         )}
       </ScrollView>
+      {scanning && <JoinScanner onClose={() => setScanning(false)} onJoined={id => {
+        setScanning(false);
+        setSelectedId(id);
+        refresh();
+      }} />}
       <StatusBar style="dark" />
     </SafeAreaView>
   );

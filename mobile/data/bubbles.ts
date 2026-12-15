@@ -17,6 +17,12 @@ export async function getBubbles(): Promise<Bubble[]> {
   return data ?? [];
 }
 
+export async function joinBubble(token: string): Promise<string> {
+  const { data, error } = await neon.rpc("join_bubble_code", { p_token: token });
+  if (error || typeof data !== "string") throw new Error(error?.message ?? "Could not join this Bubble.");
+  return data;
+}
+
 export async function respondToInvite(bubbleId: string, accept: boolean) {
   const { error } = await neon.rpc("respond_bubble_invite", {
     p_bubble: bubbleId,
