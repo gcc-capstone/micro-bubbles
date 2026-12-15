@@ -1,0 +1,10 @@
+{
+  "name": "bubble-database-tests",
+  "private": true,
+  "scripts": {
+    "test": "node membership.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3"
+  }
+}
