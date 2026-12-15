@@ -49,9 +49,11 @@ export async function pendingVerificationEmail() {
     return draft?.awaitingVerification ? draft.profile.email : null;
 }
 
-export async function markVerified(userId: string) {
+export async function markVerified(email: string) {
     const draft = await read();
-    if (draft?.userId === userId) await save({ ...draft, awaitingVerification: false });
+    if (draft && draft.profile.email.toLowerCase() === email.toLowerCase()) {
+        await save({ ...draft, awaitingVerification: false });
+    }
 }
 
 export async function getPendingProfile(user: { id: string; email: string }) {
