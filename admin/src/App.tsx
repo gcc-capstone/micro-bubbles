@@ -114,7 +114,7 @@ function App() {
       console.error("Error creating Bubble:", error);
       alert("Could not create Bubble. Please try again.");
     } finally {
-      setIsCreating(false);
+      setIsCreating(false); // prevent a failed request leaving this set to true
     }
   }
 
