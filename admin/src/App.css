@@ -199,6 +199,7 @@
 }
 
 .auth-description {
+  overflow-wrap: anywhere;
   margin: 0 0 1.75rem;
   color: var(--color-text-muted);
   line-height: 1.55;
