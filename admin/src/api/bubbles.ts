@@ -43,7 +43,7 @@ export async function deleteBubble(bubbleId: string): Promise<BubbleRow> {
         throw new Error("Could not delete Bubble");
     }
 
-    return data;
+    return data; // Possibly persist in the future with a variable or log file 
 }
 
 export async function getBubbles(ownerId: string): Promise<BubbleRow[]> {
